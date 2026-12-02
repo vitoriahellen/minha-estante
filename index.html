@@ -84,6 +84,12 @@ main{max-width:1200px;margin:auto;padding:24px 20px 80px}
 .formtop .cv{width:120px;flex-shrink:0}
 @media(max-width:620px){.formtop{flex-direction:column}.formtop .cv{width:100px}}
 /* recs */
+.ia{background:linear-gradient(135deg,var(--plum),var(--plum2));color:#fff;border-radius:16px;padding:16px;margin-bottom:18px}
+.ia h3{margin:0 0 4px;font-size:19px}.ia>.note{color:#f3dbe8;margin:0 0 12px}
+.ia .rec{color:#2a1a26}.ia .rec .desc{color:#4b3b47}.ia .rec.dest{box-shadow:0 0 0 2px var(--gold),var(--shadow)}
+.ia .pq{font-size:13.5px;background:#fbf3df;color:#5a4210;border-radius:8px;padding:6px 10px;margin:0 0 8px}
+.ia .tag{display:inline-block;font-size:11.5px;font-weight:700;background:var(--gold);color:#3b2500;border-radius:99px;padding:2px 8px;margin-bottom:4px}
+.ia details{margin-top:10px;font-size:13px;color:#f3dbe8}.ia details li{margin:2px 0}
 .recs{display:flex;flex-direction:column;gap:14px}
 .rec{display:flex;gap:16px;background:var(--paper);border-radius:14px;box-shadow:var(--shadow);padding:14px}
 .rec .cvw{width:92px;flex-shrink:0;border-radius:8px;overflow:hidden}
@@ -163,6 +169,7 @@ textarea.prompt{width:100%;min-height:260px;padding:12px;border:1.5px solid var(
 
   <!-- RECOMENDAÇÕES -->
   <section class="view" id="view-recs">
+    <div id="iaBox"></div>
     <div class="layout2">
       <aside class="side">
         <div class="panel">
@@ -410,6 +417,27 @@ const RAW = [
 ["Uma Segunda Chance","Colleen Hoover",2022,"Romance|Drama|Contemporâneo","Segunda chance|Trauma/Cura|Amor proibido","Múltiplos POVs|Emocionante (chorei)","Kenna sai da prisão e tenta se reaproximar da filha."],
 ["Por Lugares Incríveis","Jennifer Niven",2015,"Young Adult|Romance|Drama","Trauma/Cura|Morte de personagem|Amadurecimento","Múltiplos POVs|Emocionante (chorei)","Violet e Finch se conhecem no alto da torre da escola."],
 ];
+/*SUGESTOES_IA_INICIO*/
+// Atualizado automaticamente todo dia pela tarefa agendada do Claude. Não edite à mão entre os marcadores.
+// livros: [título, autora, ano, gêneros, tropes, estilo, sinopse, por que combina com você, destaque(true/false)]
+const SUGESTOES_IA = {
+  data: "2026-12-02",
+  resumo: "Seus favoritos misturam romantasia, dark romance e comédia romântica, sempre com personagem moralmente cinza, amor proibido e reviravolta. Hoje a seleção vai por esses caminhos.",
+  livros: [
+    ["Corte de Espinhos e Rosas","Sarah J. Maas",2015,"Romantasia|Fantasia|New Adult","Fadas/Cortes feéricas|Enemies to lovers|Moralmente cinza|Trauma/Cura","Primeira pessoa|Spicy 🌶️|Worldbuilding rico","Feyre, uma caçadora humana, é levada a Prythian, a terra das fadas, depois de matar um lobo.","Você deu 5 para Rainha das Sombras, Império de Tempestades e Reino de Cinzas. É a outra grande série da Maas, com cortes feéricas e um romance bem mais quente que em Trono de Vidro.",true],
+    ["Babel","R. F. Kuang",2022,"Fantasia|Ficção Histórica","Academia/Escola de magia|Crítica social|Moralmente cinza","Terceira pessoa|Escrita densa|Sombrio","Em Oxford, um órfão chinês estuda tradução, a magia que sustenta o Império Britânico, e precisa escolher um lado.","Sangue sobre Bright Haven levou 5: academia de magia, crítica social e ninguém totalmente certo. Babel é o livro mais parecido com ele.",true],
+    ["A Serpente e as Asas da Noite","Carissa Broadbent",2022,"Romantasia|Fantasia|New Adult","Competição|Enemies to lovers|Vampiros|Moralmente cinza","Primeira pessoa|Spicy 🌶️|Sombrio","Oraya, humana criada por um rei vampiro, entra num torneio mortal e precisa se aliar a um rival.","Para quem amou Dia da Ceifa (5): torneio mortal, inimigos que viram par e uma protagonista frágil entre criaturas perigosas.",false],
+    ["Amor Distorcido","Ana Huang",2021,"Dark Romance|Romance|New Adult","Obsessão|Anti-herói|Irmão do melhor amigo|Trauma/Cura","Primeira pessoa|Múltiplos POVs|Spicy 🌶️","Alex, frio e calculista, promete cuidar da irmã do melhor amigo e se vê obcecado por ela.","Você deu 5 para quase toda a série Mindf*ck e 4 para Crossfire. Aqui tem o mocinho obsessivo, mais leve que S.T. Abby.",false],
+    ["A Paciente Silenciosa","Alex Michaelides",2019,"Thriller|Mistério","Narrador não confiável|Plot twist|Investigação","Primeira pessoa|Ritmo acelerado","Alicia mata o marido e nunca mais fala; um psicoterapeuta fica obcecado em descobrir por quê.","Nunca Minta (4,5), Verity (4,5) e A Empregada (5) mostram que você gosta de narrador que esconde coisas. A virada final é das mais comentadas do gênero.",false],
+    ["Leitura de Verão","Emily Henry",2020,"Comédia Romântica|Romance|Contemporâneo","Rivais|Escritores/Livros|Forced proximity","Primeira pessoa|Humor|Diálogos afiados","Dois escritores rivais, vizinhos de casa de praia, apostam trocar de gênero literário por um verão.","Junta duas coisas que você avaliou bem: Uma Farsa de Amor na Espanha (5) e Tudo que Deixamos Inacabado (4,5), sobre escritores.",false],
+    ["Dias Perfeitos","Raphael Montes",2014,"Thriller|Literatura Brasileira","Obsessão|Moralmente cinza","Terceira pessoa|Sombrio|Ritmo acelerado","Téo, estudante de medicina, se obceca por Clarice e a sequestra numa viagem pelo Brasil.","Jantar Secreto levou 5. Dias Perfeitos é o thriller dele sobre obsessão, tema que aparece em vários dos seus favoritos.",false]
+  ],
+  historico: []
+};
+/*SUGESTOES_IA_FIM*/
+(()=>{const n=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+  const have=new Set(RAW.map(r=>n(r[0])));
+  for(const l of SUGESTOES_IA.livros){ if(!have.has(n(l[0]))){RAW.push(l.slice(0,7));have.add(n(l[0]));} }})();
 const CATALOG = RAW.map(([title,author,year,g,t,s,desc])=>({title,author,year,genres:g.split('|'),tropes:t.split('|'),styles:s.split('|'),desc}));
 
 /* =================== ESTADO =================== */
@@ -601,7 +629,22 @@ function scoreBook(c,P,mode){
 
 /* =================== RECOMENDAÇÕES =================== */
 let recMode='best';
+function renderIA(){
+  const box=$('#iaBox'); if(typeof SUGESTOES_IA==='undefined'||!SUGESTOES_IA.livros.length){box.innerHTML='';return;}
+  const [y,m,d]=SUGESTOES_IA.data.split('-').map(Number); const dt=new Date(y,m-1,d).toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+  const list=SUGESTOES_IA.livros.filter(l=>!onShelf(l[0])&&!state.dismissed.includes(norm(l[0])));
+  const hist=(SUGESTOES_IA.historico||[]).slice(0,10);
+  box.innerHTML=`<div class="ia"><h3>✨ Sugestões do dia · ${esc(dt)}</h3><p class="note">${esc(SUGESTOES_IA.resumo)}</p>
+  ${list.length?`<div class="recs">${list.map(l=>{const i=CATALOG.findIndex(c=>norm(c.title)===norm(l[0]));const c=CATALOG[i];return `<div class="rec${l[8]?' dest':''}"><div class="cvw">${coverHTML(c)}</div><div class="body">
+    ${l[8]?'<span class="tag">Mais certeira</span>':''}<h3 style="font-size:18px">${esc(c.title)}</h3><div class="note">${esc(c.author)} · ${esc(c.year)} · ${c.genres.map(esc).join(', ')}</div>
+    <div class="desc">${esc(c.desc)}</div><p class="pq">💬 ${esc(l[7])}</p>
+    <div class="acts"><button class="btn small" onclick="recAdd(${i},'quero')">📌 Quero ler</button><button class="btn small ghost" onclick="recAdd(${i},'lido')">✓ Já li (avaliar)</button><button class="btn small ghost" onclick="recDismiss(${i})">✕ Não me interessa</button></div>
+  </div></div>`;}).join('')}</div>`:'<p class="note">Você já marcou todas as sugestões de hoje. Amanhã tem mais!</p>'}
+  ${hist.length?`<details><summary>Sugestões dos dias anteriores</summary>${hist.map(h=>`<p style="margin:8px 0 2px"><b>${esc(h.data)}</b></p><ul style="margin:0;padding-left:18px">${h.titulos.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')}</details>`:''}</div>`;
+  hydrateCovers();
+}
 function renderRecs(){
+  renderIA();
   const P=buildProfile();
   const gsel=$('#recGenre');if(!gsel.options.length){gsel.innerHTML='<option value="">Todos</option>'+[...new Set(CATALOG.flatMap(c=>c.genres))].sort().map(g=>`<option>${esc(g)}</option>`).join('');}
   $('#dismissInfo').innerHTML=state.dismissed.length?`${state.dismissed.length} livro(s) dispensado(s). <a href="#" onclick="state.dismissed=[];save();renderRecs();return false">Restaurar</a>`:'';
