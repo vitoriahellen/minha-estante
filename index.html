@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 Minha Estante — diário de leituras & recomendações</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f1e8; --paper:#fffaf3; --ink:#2b1d2a; --muted:#7a6a72; --line:#e8dccd;
+  --plum:#6b2d5c; --plum2:#8e3f7a; --rose:#e9b8c9; --gold:#e8a628; --green:#3f7d5a; --red:#b8434f;
+  --shadow:0 6px 24px rgba(60,30,50,.10);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;margin:0}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--plum),var(--plum2));color:#fff;box-shadow:var(--shadow)}
+.topbar{max-width:1200px;margin:auto;display:flex;align-items:center;gap:18px;padding:14px 20px;flex-wrap:wrap}
+.logo{font-size:24px;font-weight:800;letter-spacing:.3px}
+nav{display:flex;gap:4px;flex:1}
+nav button{background:transparent;border:0;color:#f3dbe9;padding:9px 14px;border-radius:999px;font-weight:600;font-size:14px}
+nav button.active,nav button:hover{background:rgba(255,255,255,.18);color:#fff}
+.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;background:var(--plum);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn.light{background:#fff;color:var(--plum)}
+.btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--line)}
+.btn.small{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.btn.danger{background:var(--red)}
+main{max-width:1200px;margin:auto;padding:24px 20px 80px}
+.view{display:none}.view.active{display:block}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.toolbar input[type=search]{flex:1;min-width:200px;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}
+.toolbar select{padding:9px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper)}
+.seg{display:flex;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 12px;font-size:13px;color:var(--muted);font-weight:600}
+.seg button.active{background:var(--plum);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
+.card{background:var(--paper);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:.15s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-3px)}
+.cover{aspect-ratio:2/3;width:100%;object-fit:cover;display:block;background:#ddd}
+.ph{aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;color:#fff;font-family:"Playfair Display",serif;font-weight:800;font-size:17px;line-height:1.2;position:relative}
+.ph small{position:absolute;bottom:10px;left:0;right:0;font-family:Inter;font-weight:500;font-size:11px;opacity:.85}
+.card .info{padding:10px 12px 12px}
+.card .t{font-weight:600;font-size:14px;line-height:1.25}
+.card .a{color:var(--muted);font-size:12.5px;margin:2px 0 6px}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--line);color:var(--ink)}
+.badge.lido{background:#d9eee1;color:var(--green)}.badge.lendo{background:#fdecc8;color:#8a5a00}
+.badge.quero{background:#e6dcf3;color:#5b3a8a}.badge.abandonado{background:#f6d6d9;color:var(--red)}
+.stars{display:inline-flex;gap:1px;user-select:none;line-height:1}
+.stars span{font-size:var(--sz,18px);color:#d6cabd}
+.stars span.full{color:var(--gold)}
+.stars span.half{background:linear-gradient(90deg,var(--gold) 50%,#d6cabd 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars.edit span{cursor:pointer}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);background:var(--paper);border-radius:16px;border:2px dashed var(--line)}
+.empty h2{color:var(--ink);margin-bottom:8px}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(30,15,25,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:30px 12px}
+.modal-bg.open{display:flex}
+.modal{background:var(--paper);border-radius:18px;width:100%;max-width:820px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:24px 26px}
+.modal h2{margin-bottom:14px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;flex:1;min-width:160px;position:relative}
+.field label{font-size:12.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.field textarea{min-height:80px;resize:vertical}
+.sugg{position:absolute;top:100%;left:0;right:0;background:#fff;border:1.5px solid var(--line);border-radius:10px;box-shadow:var(--shadow);z-index:5;max-height:330px;overflow:auto;display:none}
+.sugg div.it{display:flex;gap:10px;align-items:center;padding:8px 10px;cursor:pointer;border-bottom:1px solid #f3ece3}
+.sugg div.it:hover{background:#fbf3ea}
+.sugg img,.sugg .mini{width:32px;height:48px;object-fit:cover;border-radius:4px;background:var(--rose);flex-shrink:0}
+.sugg .src{font-size:10.5px;color:var(--plum);font-weight:600}
+.sugg .hint{padding:8px 10px;color:var(--muted);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--ink)}
+.chip.on{background:var(--plum);border-color:var(--plum);color:#fff}
+.chip.add{border-style:dashed;color:var(--muted)}
+.tagsec{margin-bottom:14px}
+.tagsec h4{margin:0 0 7px;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+.modal-actions .spacer{flex:1}
+.formtop{display:flex;gap:20px}
+.formtop .cv{width:120px;flex-shrink:0}
+@media(max-width:620px){.formtop{flex-direction:column}.formtop .cv{width:100px}}
+/* recs */
+.recs{display:flex;flex-direction:column;gap:14px}
+.rec{display:flex;gap:16px;background:var(--paper);border-radius:14px;box-shadow:var(--shadow);padding:14px}
+.rec .cvw{width:92px;flex-shrink:0;border-radius:8px;overflow:hidden}
+.rec .body{flex:1;min-width:0}
+.rec .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.match{font-family:"Playfair Display",serif;font-weight:800;font-size:22px;color:var(--plum);white-space:nowrap}
+.match small{display:block;font-family:Inter;font-size:10.5px;font-weight:600;color:var(--muted);text-align:right;text-transform:uppercase}
+.rec .desc{font-size:13.5px;color:#4b3b47;margin:6px 0 8px}
+.why{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.why span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#e9f3ec;color:var(--green);font-weight:600}
+.why span.neg{background:#f8e1e3;color:var(--red)}
+.rec .acts{display:flex;gap:6px;flex-wrap:wrap}
+.panel{background:var(--paper);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-bottom:20px}
+.panel h3{margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--paper);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+.stat b{display:block;font-family:"Playfair Display",serif;font-size:30px;color:var(--plum)}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.bar .lbl{width:150px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .trk{flex:1;height:10px;background:#f0e6da;border-radius:99px;position:relative;overflow:hidden}
+.bar .fill{position:absolute;top:0;bottom:0;border-radius:99px}
+.bar .v{width:38px;text-align:right;color:var(--muted);font-size:12px}
+.layout2{display:grid;grid-template-columns:240px 1fr;gap:20px}
+@media(max-width:820px){.layout2{grid-template-columns:1fr}}
+.side .panel{position:sticky;top:90px}
+.side h4{margin:14px 0 6px;font-size:12.5px;color:var(--muted);text-transform:uppercase}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;transition:.3s;z-index:99}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.quick-row{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line)}
+.quick-row .q{flex:1;min-width:0}
+.quick-row .q b{font-size:14px;display:block}
+.quick-row .q span{font-size:12px;color:var(--muted)}
+.quick-row.added{background:#f1f8f3}
+.note{font-size:12.5px;color:var(--muted)}
+textarea.prompt{width:100%;min-height:260px;padding:12px;border:1.5px solid var(--line);border-radius:10px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="logo">📚 Minha Estante</div>
+    <nav>
+      <button data-view="shelf" class="active">Estante</button>
+      <button data-view="recs">✨ Recomendações</button>
+      <button data-view="taste">Meu Gosto</button>
+    </nav>
+    <button class="btn light" id="btnAdd">+ Adicionar livro</button>
+    <button class="btn light" id="btnQuick" title="Marque rapidamente livros conhecidos">⚡ Adição rápida</button>
+    <button class="btn light" id="btnMenu" title="Backup">⋯</button>
+  </div>
+</header>
+
+<main>
+  <!-- ESTANTE -->
+  <section class="view active" id="view-shelf">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Buscar por título, autora, gênero, trope...">
+      <div class="seg" id="statusSeg">
+        <button data-s="" class="active">Todos</button>
+        <button data-s="lido">Lidos</button>
+        <button data-s="lendo">Lendo</button>
+        <button data-s="quero">Quero ler</button>
+        <button data-s="abandonado">Abandonados</button>
+      </div>
+      <select id="sort">
+        <option value="recent">Mais recentes</option>
+        <option value="rating">Maior nota</option>
+        <option value="ratingAsc">Menor nota</option>
+        <option value="title">Título A–Z</option>
+        <option value="author">Autora A–Z</option>
+      </select>
+    </div>
+    <div id="shelf"></div>
+  </section>
+
+  <!-- RECOMENDAÇÕES -->
+  <section class="view" id="view-recs">
+    <div class="layout2">
+      <aside class="side">
+        <div class="panel">
+          <h3>Filtros</h3>
+          <h4>Gênero</h4>
+          <select id="recGenre" style="width:100%;padding:8px;border:1.5px solid var(--line);border-radius:8px"></select>
+          <h4>Estilo de busca</h4>
+          <div class="seg" id="recMode" style="flex-direction:column">
+            <button data-m="best" class="active">🎯 Mais parecidos</button>
+            <button data-m="new">🧭 Sair da bolha</button>
+          </div>
+          <h4>Opções</h4>
+          <label class="note"><input type="checkbox" id="recSameAuthor" checked> Incluir autoras que já li</label><br>
+          <label class="note"><input type="checkbox" id="recSpicyOff"> Esconder livros spicy 🌶️</label>
+          <h4>Quer algo mais certeiro?</h4>
+          <button class="btn small" id="btnPrompt" style="width:100%">🤖 Gerar pedido para a IA</button>
+          <p class="note">Gera um texto com seu histórico, notas e gostos para colar no chat com o Antigravity e receber recomendações de qualquer livro do mundo.</p>
+          <p class="note" id="dismissInfo"></p>
+        </div>
+      </aside>
+      <div>
+        <div id="tbrBox"></div>
+        <h2 style="margin-bottom:6px">Suas próximas leituras</h2>
+        <p class="note" style="margin:0 0 14px">Calculado a partir das suas notas: livros com nota alta puxam gêneros, tropes, estilos e autoras para cima; notas baixas puxam para baixo.</p>
+        <div id="recs" class="recs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEU GOSTO -->
+  <section class="view" id="view-taste">
+    <div id="taste"></div>
+  </section>
+</main>
+
+<!-- MODAL LIVRO -->
+<div class="modal-bg" id="mBook">
+  <div class="modal">
+    <h2 id="mTitle">Adicionar livro</h2>
+    <div class="formtop">
+      <div class="cv" id="fCoverBox"></div>
+      <div style="flex:1">
+        <div class="field">
+          <label>Título</label>
+          <input id="fTitle" autocomplete="off" placeholder="Comece a digitar — busco no catálogo e na Open Library">
+          <div class="sugg" id="sugg"></div>
+        </div>
+        <div class="row">
+          <div class="field" style="flex:2"><label>Autora / Autor</label><input id="fAuthor"></div>
+          <div class="field" style="max-width:110px"><label>Ano</label><input id="fYear" type="number"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>Status</label>
+            <select id="fStatus"><option value="lido">Lido</option><option value="lendo">Lendo</option><option value="quero">Quero ler</option><option value="abandonado">Abandonado</option></select>
+          </div>
+          <div class="field"><label>Terminei em</label><input id="fDate" type="date"></div>
+          <div class="field"><label>Minha nota</label><div id="fStars" style="padding-top:6px"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="field"><label>URL da capa (opcional)</label><input id="fCover" placeholder="https://..."></div>
+    <div class="tagsec"><h4>Gêneros</h4><div class="chips" id="cGenres"></div></div>
+    <div class="tagsec"><h4>Tropes / elementos da história</h4><div class="chips" id="cTropes"></div></div>
+    <div class="tagsec"><h4>Forma de escrita / vibe</h4><div class="chips" id="cStyles"></div></div>
+    <div class="field"><label>Minha resenha / notas (o que amei, o que odiei)</label><textarea id="fNotes" placeholder="Ex.: amei o slow burn e o vilão, mas o final foi corrido..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn danger small" id="fDelete">Excluir</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" data-close>Cancelar</button>
+      <button class="btn" id="fSave">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADIÇÃO RÁPIDA -->
+<div class="modal-bg" id="mQuick">
+  <div class="modal">
+    <h2>⚡ Adição rápida</h2>
+    <p class="note">Já leu algum destes? Dê a nota direto nas estrelas — o livro entra na estante como “Lido” com gêneros, tropes e estilo já preenchidos. Clique na mesma estrela para tirar.</p>
+    <input type="search" id="quickQ" placeholder="Filtrar..." style="width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;margin:8px 0">
+    <div id="quickList" style="max-height:60vh;overflow:auto"></div>
+    <div class="modal-actions"><button class="btn" data-close>Pronto</button></div>
+  </div>
+</div>
+
+<!-- MODAL MENU / PROMPT -->
+<div class="modal-bg" id="mMenu">
+  <div class="modal" style="max-width:520px">
+    <h2>Backup dos seus dados</h2>
+    <p class="note">Seus livros ficam salvos neste navegador. Exporte de vez em quando para não perder nada (ou para levar para outro computador).</p>
+    <div class="modal-actions" style="justify-content:flex-start">
+      <button class="btn" id="btnExport">⬇️ Exportar (.json)</button>
+      <button class="btn ghost" id="btnImport">⬆️ Importar</button>
+      <input type="file" id="fileImport" accept=".json" hidden>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <button class="btn danger small" id="btnWipe">Apagar tudo</button>
+    <div class="modal-actions"><button class="btn ghost" data-close>Fechar</button></div>
+  </div>
+</div>
+<div class="modal-bg" id="mPrompt">
+  <div class="modal">
+    <h2>🤖 Pedido de recomendação para a IA</h2>
+    <p class="note">Copie e cole no chat. Ele inclui todas as suas leituras, notas, resenhas e o seu perfil de gosto.</p>
+    <textarea class="prompt" id="promptText" readonly></textarea>
+    <div class="modal-actions"><button class="btn ghost" data-close>Fechar</button><button class="btn" id="btnCopyPrompt">📋 Copiar</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="seed.js"></script>
+<script>
+/* =================== VOCABULÁRIO =================== */
+const VOCAB = {
+  genres:["Romance","Romantasia","Fantasia","Fantasia Urbana","Cozy Fantasy","Ficção Científica","Distopia","Thriller","Mistério","Terror","Gótico","Ficção Literária","Ficção Histórica","Romance de Época","Contemporâneo","Comédia Romântica","Dark Romance","Young Adult","New Adult","Clássico","Literatura Brasileira","Mitologia","Realismo Mágico","LGBTQIA+","Paranormal","Drama","Não-ficção","HQ/Mangá"],
+  tropes:["Enemies to lovers","Friends to lovers","Slow burn","Fake dating","Forced proximity","Segunda chance","Grumpy x Sunshine","Triângulo amoroso","Só tem uma cama","Amor proibido","Casamento arranjado","Romance de escritório","Irmão do melhor amigo","Rivais","Found family","Escolhido(a)","Anti-herói","Moralmente cinza","Plot twist","Narrador não confiável","Academia/Escola de magia","Fadas/Cortes feéricas","Dragões","Bruxas","Vampiros","Imortalidade","Viagem no tempo","Sobrevivência","Competição","Heist/Golpe","Intrigas políticas","Realeza","Whodunit","Investigação","Segredos de família","Obsessão","Morte de personagem","Amadurecimento","Trauma/Cura","Crítica social","Esportes","Escritores/Livros"],
+  styles:["Primeira pessoa","Terceira pessoa","Múltiplos POVs","Escrita simples/fluida","Escrita densa","Poético/Lírico","Leve e divertido","Humor","Diálogos afiados","Introspectivo","Sombrio","Atmosférico","Aconchegante","Emocionante (chorei)","Ritmo acelerado","Ritmo lento","Capítulos curtos","Worldbuilding rico","Spicy 🌶️","Sem cenas explícitas","Formato diferente"]
+};
+
+/* =================== CATÁLOGO =================== */
+// [título, autora, ano, gêneros, tropes, estilo, sinopse]
+const RAW = [
+["Corte de Espinhos e Rosas","Sarah J. Maas",2015,"Romantasia|Fantasia|New Adult","Fadas/Cortes feéricas|Enemies to lovers|Triângulo amoroso|Moralmente cinza|Trauma/Cura","Primeira pessoa|Spicy 🌶️|Worldbuilding rico","Feyre, uma caçadora humana, é levada a Prythian, a terra das fadas, depois de matar um lobo."],
+["Trono de Vidro","Sarah J. Maas",2012,"Fantasia|Young Adult","Anti-herói|Triângulo amoroso|Competição|Escolhido(a)|Realeza","Terceira pessoa|Múltiplos POVs|Worldbuilding rico","A assassina Celaena compete num torneio mortal para se tornar a campeã do rei."],
+["Cidade da Lua Crescente: Casa de Terra e Sangue","Sarah J. Maas",2020,"Romantasia|Fantasia Urbana|New Adult","Investigação|Found family|Slow burn|Moralmente cinza|Trauma/Cura","Terceira pessoa|Múltiplos POVs|Spicy 🌶️|Worldbuilding rico","Bryce busca vingança pela morte da melhor amiga ao lado do anjo caído Hunt."],
+["Quarta Asa","Rebecca Yarros",2023,"Romantasia|Fantasia|New Adult","Enemies to lovers|Academia/Escola de magia|Dragões|Forced proximity|Competição|Plot twist","Primeira pessoa|Spicy 🌶️|Ritmo acelerado|Escrita simples/fluida","Violet é forçada a entrar numa escola militar brutal de cavaleiros de dragões."],
+["O Príncipe Cruel","Holly Black",2018,"Fantasia|Young Adult|Romantasia","Enemies to lovers|Fadas/Cortes feéricas|Moralmente cinza|Intrigas políticas|Realeza","Primeira pessoa|Sombrio|Sem cenas explícitas|Diálogos afiados","Jude, humana criada na Corte das Fadas, entra num jogo de poder contra o príncipe Cardan."],
+["Sombra e Ossos","Leigh Bardugo",2012,"Fantasia|Young Adult","Escolhido(a)|Triângulo amoroso|Moralmente cinza|Amadurecimento","Primeira pessoa|Worldbuilding rico|Sem cenas explícitas","Alina descobre um poder raro capaz de destruir a Dobra das Sombras."],
+["Six of Crows: Sangue e Mentiras","Leigh Bardugo",2015,"Fantasia|Young Adult","Heist/Golpe|Found family|Anti-herói|Moralmente cinza|Slow burn|Trauma/Cura","Múltiplos POVs|Terceira pessoa|Worldbuilding rico|Diálogos afiados","Seis criminosos improváveis tentam um assalto impossível."],
+["Uma Chama Entre as Cinzas","Sabaa Tahir",2015,"Fantasia|Young Adult","Amor proibido|Triângulo amoroso|Intrigas políticas|Crítica social","Primeira pessoa|Múltiplos POVs|Sombrio|Ritmo acelerado","Laia vira espiã na academia militar onde Elias treina para servir ao Império."],
+["De Sangue e Cinzas","Jennifer L. Armentrout",2020,"Romantasia|Fantasia|New Adult","Enemies to lovers|Amor proibido|Plot twist|Vampiros|Escolhido(a)","Primeira pessoa|Spicy 🌶️|Diálogos afiados|Escrita simples/fluida","Poppy, a Donzela escolhida pelos deuses, se envolve com seu guarda, Hawke."],
+["Serpente e Pomba","Shelby Mahurin",2019,"Romantasia|Fantasia|Young Adult","Casamento arranjado|Enemies to lovers|Bruxas|Amor proibido","Primeira pessoa|Múltiplos POVs|Diálogos afiados|Humor","Uma bruxa fugitiva é forçada a se casar com um caçador de bruxas."],
+["A Rainha Vermelha","Victoria Aveyard",2015,"Fantasia|Distopia|Young Adult","Escolhido(a)|Triângulo amoroso|Plot twist|Realeza|Crítica social","Primeira pessoa|Ritmo acelerado|Escrita simples/fluida","Mare, plebeia de sangue vermelho, descobre ter poderes como a elite prateada."],
+["Powerless","Lauren Roberts",2023,"Romantasia|Young Adult|Distopia","Enemies to lovers|Competição|Amor proibido|Realeza","Múltiplos POVs|Ritmo acelerado|Sem cenas explícitas","Paedyn, sem poderes num reino que os exige, finge ser Elite num torneio mortal."],
+["Era Uma Vez um Coração Partido","Stephanie Garber",2021,"Romantasia|Fantasia|Young Adult","Fadas/Cortes feéricas|Moralmente cinza|Amor proibido","Terceira pessoa|Atmosférico|Sem cenas explícitas","Evangeline faz um pacto com o Príncipe de Copas para impedir um casamento."],
+["Caraval","Stephanie Garber",2017,"Fantasia|Young Adult","Competição|Plot twist|Segredos de família","Primeira pessoa|Atmosférico|Poético/Lírico","Scarlett entra num jogo mágico e perigoso para encontrar a irmã."],
+["O Nome do Vento","Patrick Rothfuss",2007,"Fantasia","Academia/Escola de magia|Escolhido(a)|Amadurecimento","Primeira pessoa|Poético/Lírico|Worldbuilding rico|Ritmo lento","Kvothe narra sua vida, de artista mambembe a lenda viva."],
+["Mistborn: O Império Final","Brandon Sanderson",2006,"Fantasia","Heist/Golpe|Found family|Escolhido(a)|Plot twist|Crítica social","Terceira pessoa|Worldbuilding rico|Ritmo acelerado","Um grupo de ladrões planeja derrubar o Senhor Soberano imortal."],
+["O Caminho dos Reis","Brandon Sanderson",2010,"Fantasia","Intrigas políticas|Found family|Trauma/Cura|Escolhido(a)","Múltiplos POVs|Worldbuilding rico|Escrita densa|Ritmo lento","Fantasia épica em Roshar, um mundo varrido por grantormentas."],
+["Harry Potter e a Pedra Filosofal","J.K. Rowling",1997,"Fantasia|Young Adult","Academia/Escola de magia|Escolhido(a)|Found family|Amadurecimento","Terceira pessoa|Aconchegante|Escrita simples/fluida|Humor","Um garoto descobre que é bruxo e vai estudar em Hogwarts."],
+["O Senhor dos Anéis","J.R.R. Tolkien",1954,"Fantasia|Clássico","Found family|Escolhido(a)|Sobrevivência","Terceira pessoa|Worldbuilding rico|Escrita densa|Ritmo lento","A jornada para destruir o Um Anel."],
+["A Guerra dos Tronos","George R. R. Martin",1996,"Fantasia","Intrigas políticas|Morte de personagem|Moralmente cinza|Realeza","Múltiplos POVs|Terceira pessoa|Worldbuilding rico|Sombrio|Escrita densa","Famílias nobres disputam o Trono de Ferro enquanto o inverno se aproxima."],
+["A Guerra da Papoula","R.F. Kuang",2018,"Fantasia","Academia/Escola de magia|Escolhido(a)|Morte de personagem|Crítica social|Anti-herói","Terceira pessoa|Sombrio|Escrita densa","Rin, órfã de guerra, entra na academia militar mais elitista do império."],
+["Babel","R.F. Kuang",2022,"Fantasia|Ficção Histórica","Academia/Escola de magia|Crítica social|Morte de personagem","Terceira pessoa|Introspectivo|Escrita densa","Na Oxford de 1830, a tradução é fonte de magia — e de império."],
+["Circe","Madeline Miller",2018,"Mitologia|Fantasia|Ficção Literária","Imortalidade|Amadurecimento|Trauma/Cura","Primeira pessoa|Poético/Lírico|Introspectivo|Ritmo lento","A história da feiticeira exilada da Odisseia, contada por ela mesma."],
+["A Canção de Aquiles","Madeline Miller",2011,"Mitologia|LGBTQIA+|Romance","Amor proibido|Morte de personagem|Slow burn","Primeira pessoa|Poético/Lírico|Emocionante (chorei)","Pátroclo narra seu amor por Aquiles até a Guerra de Troia."],
+["A Vida Invisível de Addie LaRue","V.E. Schwab",2020,"Fantasia|Ficção Literária|Romance","Imortalidade|Amor proibido|Moralmente cinza","Terceira pessoa|Poético/Lírico|Ritmo lento|Atmosférico","Addie faz um pacto e passa a ser esquecida por todos — até alguém se lembrar dela."],
+["Um Tom Mais Escuro de Magia","V.E. Schwab",2015,"Fantasia","Anti-herói|Found family|Moralmente cinza","Terceira pessoa|Múltiplos POVs|Worldbuilding rico","Kell viaja entre quatro Londres paralelas — e cruza o caminho da ladra Lila."],
+["O Circo da Noite","Erin Morgenstern",2011,"Fantasia|Romance","Rivais|Competição|Amor proibido","Terceira pessoa|Atmosférico|Poético/Lírico|Ritmo lento","Dois jovens mágicos são presos num duelo dentro de um circo que só abre à noite."],
+["Lendas & Lattes","Travis Baldree",2022,"Cozy Fantasy|Fantasia|Romance","Found family|Slow burn","Terceira pessoa|Aconchegante|Leve e divertido|Sem cenas explícitas","Uma orc aposenta a espada para abrir uma cafeteria."],
+["A Casa no Mar Cerúleo","TJ Klune",2020,"Cozy Fantasy|Fantasia|LGBTQIA+","Found family|Grumpy x Sunshine|Slow burn","Terceira pessoa|Aconchegante|Emocionante (chorei)|Humor","Um assistente social avalia um orfanato de crianças mágicas numa ilha."],
+["Crepúsculo","Stephenie Meyer",2005,"Paranormal|Romance|Young Adult","Vampiros|Amor proibido|Triângulo amoroso|Obsessão","Primeira pessoa|Escrita simples/fluida|Sem cenas explícitas","Bella se apaixona por Edward, um vampiro misterioso."],
+["Cidade dos Ossos","Cassandra Clare",2007,"Fantasia Urbana|Young Adult|Paranormal","Amor proibido|Triângulo amoroso|Segredos de família|Found family","Terceira pessoa|Ritmo acelerado|Humor","Clary descobre o mundo dos Caçadores de Sombras em Nova York."],
+["Jogos Vorazes","Suzanne Collins",2008,"Distopia|Young Adult|Ficção Científica","Sobrevivência|Competição|Triângulo amoroso|Crítica social","Primeira pessoa|Ritmo acelerado|Capítulos curtos","Katniss se oferece no lugar da irmã num reality show mortal."],
+["Divergente","Veronica Roth",2011,"Distopia|Young Adult","Escolhido(a)|Competição|Slow burn","Primeira pessoa|Ritmo acelerado|Escrita simples/fluida","Numa sociedade dividida em facções, Tris não se encaixa em nenhuma."],
+["A Seleção","Kiera Cass",2012,"Distopia|Romance|Young Adult","Triângulo amoroso|Realeza|Competição","Primeira pessoa|Escrita simples/fluida|Leve e divertido|Sem cenas explícitas","America é escolhida para disputar o coração do príncipe Maxon."],
+["Os Sete Maridos de Evelyn Hugo","Taylor Jenkins Reid",2017,"Ficção Histórica|Drama|LGBTQIA+","Segredos de família|Plot twist|Amor proibido","Primeira pessoa|Emocionante (chorei)|Formato diferente|Escrita simples/fluida","Uma estrela de Hollywood decide finalmente contar a verdade sobre sua vida."],
+["Daisy Jones & The Six","Taylor Jenkins Reid",2019,"Ficção Histórica|Drama","Amor proibido|Segunda chance","Formato diferente|Múltiplos POVs|Escrita simples/fluida","A ascensão e queda de uma banda de rock dos anos 70, em forma de entrevista."],
+["A Hipótese do Amor","Ali Hazelwood",2021,"Comédia Romântica|Romance|Contemporâneo","Fake dating|Grumpy x Sunshine|Romance de escritório","Primeira pessoa|Leve e divertido|Spicy 🌶️|Humor","Uma doutoranda beija o professor mais temido do campus para fingir um namoro."],
+["É Assim que Acaba","Colleen Hoover",2016,"Romance|Drama|Contemporâneo","Segunda chance|Trauma/Cura|Triângulo amoroso","Primeira pessoa|Emocionante (chorei)|Escrita simples/fluida","Lily se apaixona por Ryle, mas o relacionamento revela um lado sombrio."],
+["Verity","Colleen Hoover",2018,"Thriller|Romance","Narrador não confiável|Plot twist|Obsessão|Escritores/Livros","Primeira pessoa|Sombrio|Spicy 🌶️|Capítulos curtos","Uma escritora encontra a autobiografia perturbadora da autora que veio substituir."],
+["Novembro, 9","Colleen Hoover",2015,"Romance|New Adult|Drama","Segunda chance|Escritores/Livros|Plot twist","Múltiplos POVs|Emocionante (chorei)|Escrita simples/fluida","Fallon e Ben combinam de se encontrar no mesmo dia, todo ano."],
+["Leitura de Verão","Emily Henry",2020,"Comédia Romântica|Romance|Contemporâneo","Rivais|Escritores/Livros|Forced proximity|Segunda chance","Primeira pessoa|Diálogos afiados|Humor|Emocionante (chorei)","Dois escritores rivais trocam de gênero literário durante um verão."],
+["Loucos por Livros","Emily Henry",2022,"Comédia Romântica|Romance|Contemporâneo","Grumpy x Sunshine|Rivais|Escritores/Livros","Primeira pessoa|Diálogos afiados|Humor|Leve e divertido","Uma agente literária implacável reencontra seu editor-rival numa cidadezinha."],
+["De Férias com Você","Emily Henry",2021,"Comédia Romântica|Romance|Contemporâneo","Friends to lovers|Slow burn|Segunda chance","Primeira pessoa|Diálogos afiados|Humor|Emocionante (chorei)","Dois melhores amigos tentam uma última viagem juntos depois de anos sem se falar."],
+["O Jogo do Amor e Ódio","Sally Thorne",2016,"Comédia Romântica|Romance","Enemies to lovers|Romance de escritório|Rivais","Primeira pessoa|Diálogos afiados|Humor|Spicy 🌶️","Lucy e Joshua se odeiam no escritório — e disputam a mesma promoção."],
+["Vermelho, Branco e Sangue Azul","Casey McQuiston",2019,"Comédia Romântica|LGBTQIA+|Romance","Enemies to lovers|Realeza|Amor proibido","Terceira pessoa|Humor|Diálogos afiados|Formato diferente","O filho da presidente dos EUA e o príncipe da Inglaterra fingem amizade após um escândalo."],
+["Twisted Love","Ana Huang",2021,"Romance|New Adult|Dark Romance","Irmão do melhor amigo|Grumpy x Sunshine|Obsessão|Segredos de família","Múltiplos POVs|Spicy 🌶️|Escrita simples/fluida","Ava se envolve com Alex, o frio melhor amigo de seu irmão."],
+["Icebreaker","Hannah Grace",2022,"Romance|New Adult|Contemporâneo","Esportes|Forced proximity|Grumpy x Sunshine","Múltiplos POVs|Spicy 🌶️|Leve e divertido","Uma patinadora artística precisa dividir o rinque com o time de hóquei."],
+["Haunting Adeline","H.D. Carlton",2021,"Dark Romance|Thriller","Obsessão|Segredos de família|Moralmente cinza","Múltiplos POVs|Sombrio|Spicy 🌶️","Uma autora é perseguida por um stalker em sua mansão herdada. (Contém gatilhos pesados.)"],
+["Para Todos os Garotos que Já Amei","Jenny Han",2014,"Young Adult|Comédia Romântica|Romance","Fake dating|Triângulo amoroso|Amadurecimento","Primeira pessoa|Leve e divertido|Aconchegante|Sem cenas explícitas","As cartas secretas de amor de Lara Jean são enviadas aos destinatários."],
+["Melhor do que nos Filmes","Lynn Painter",2023,"Young Adult|Comédia Romântica|Romance","Enemies to lovers|Fake dating|Friends to lovers","Primeira pessoa|Leve e divertido|Humor|Sem cenas explícitas","Uma romântica incurável pede ajuda ao vizinho irritante para conquistar outro garoto."],
+["Como Eu Era Antes de Você","Jojo Moyes",2012,"Romance|Drama|Contemporâneo","Grumpy x Sunshine|Morte de personagem|Trauma/Cura","Primeira pessoa|Emocionante (chorei)|Humor","Lou vira cuidadora de Will, um homem amargurado após um acidente."],
+["Um Dia","David Nicholls",2009,"Romance|Drama|Contemporâneo","Friends to lovers|Slow burn|Segunda chance|Morte de personagem","Terceira pessoa|Emocionante (chorei)|Formato diferente","Emma e Dexter, revisitados no mesmo dia do ano, durante vinte anos."],
+["A Culpa é das Estrelas","John Green",2012,"Young Adult|Romance|Drama","Morte de personagem|Amadurecimento","Primeira pessoa|Emocionante (chorei)|Diálogos afiados|Humor","Dois adolescentes com câncer se apaixonam."],
+["Mil Beijos de Garoto","Tillie Cole",2016,"Romance|Young Adult|Drama","Friends to lovers|Morte de personagem","Múltiplos POVs|Emocionante (chorei)","Uma promessa de infância: mil beijos antes do fim."],
+["Pessoas Normais","Sally Rooney",2018,"Ficção Literária|Romance|Contemporâneo","Segunda chance|Amadurecimento|Trauma/Cura","Terceira pessoa|Introspectivo|Formato diferente","Connell e Marianne se aproximam e se afastam ao longo dos anos."],
+["Orgulho e Preconceito","Jane Austen",1813,"Clássico|Romance de Época|Romance","Enemies to lovers|Slow burn","Terceira pessoa|Diálogos afiados|Humor|Sem cenas explícitas","Elizabeth Bennet e o orgulhoso Sr. Darcy."],
+["Persuasão","Jane Austen",1817,"Clássico|Romance de Época|Romance","Segunda chance|Slow burn","Terceira pessoa|Introspectivo|Sem cenas explícitas","Anne reencontra o homem que foi convencida a rejeitar anos atrás."],
+["Jane Eyre","Charlotte Brontë",1847,"Clássico|Gótico|Romance","Segredos de família|Amor proibido|Grumpy x Sunshine","Primeira pessoa|Atmosférico|Introspectivo","Uma preceptora órfã e o misterioso Sr. Rochester."],
+["O Morro dos Ventos Uivantes","Emily Brontë",1847,"Clássico|Gótico|Drama","Obsessão|Amor proibido|Moralmente cinza","Formato diferente|Sombrio|Atmosférico","O amor destrutivo entre Catherine e Heathcliff."],
+["O Duque e Eu (Bridgerton)","Julia Quinn",2000,"Romance de Época|Romance","Fake dating|Casamento arranjado|Irmão do melhor amigo","Terceira pessoa|Humor|Spicy 🌶️|Leve e divertido","Daphne e o duque fingem um romance para escapar da pressão da temporada."],
+["Outlander: A Viajante do Tempo","Diana Gabaldon",1991,"Romance de Época|Ficção Histórica|Romance","Viagem no tempo|Casamento arranjado|Amor proibido","Primeira pessoa|Spicy 🌶️|Escrita densa","Uma enfermeira de 1945 é transportada para a Escócia de 1743."],
+["Garota Exemplar","Gillian Flynn",2012,"Thriller|Mistério","Narrador não confiável|Plot twist|Obsessão","Múltiplos POVs|Sombrio|Primeira pessoa","No aniversário de casamento, Amy desaparece — e Nick vira suspeito."],
+["A Paciente Silenciosa","Alex Michaelides",2019,"Thriller|Mistério","Plot twist|Narrador não confiável|Investigação","Primeira pessoa|Capítulos curtos|Ritmo acelerado","Uma pintora mata o marido e nunca mais diz uma palavra."],
+["A Empregada","Freida McFadden",2022,"Thriller","Plot twist|Segredos de família|Narrador não confiável","Primeira pessoa|Capítulos curtos|Ritmo acelerado|Escrita simples/fluida","Millie aceita trabalhar numa casa onde nada é o que parece."],
+["A Garota no Trem","Paula Hawkins",2015,"Thriller|Mistério","Narrador não confiável|Plot twist|Investigação","Múltiplos POVs|Primeira pessoa|Sombrio","Rachel vê algo chocante da janela do trem."],
+["Manual de Assassinato para Boas Garotas","Holly Jackson",2019,"Mistério|Young Adult|Thriller","Investigação|Whodunit|Plot twist","Formato diferente|Ritmo acelerado|Primeira pessoa","Pip investiga um caso de assassinato encerrado como trabalho escolar."],
+["Mentirosos","E. Lockhart",2014,"Young Adult|Mistério|Drama","Plot twist|Narrador não confiável|Segredos de família","Primeira pessoa|Poético/Lírico|Capítulos curtos","Uma família rica, uma ilha particular e um verão que Cadence não lembra."],
+["Assassinato no Expresso do Oriente","Agatha Christie",1934,"Mistério|Clássico","Whodunit|Investigação|Plot twist","Terceira pessoa|Escrita simples/fluida|Diálogos afiados","Hercule Poirot investiga um crime num trem preso na neve."],
+["E Não Sobrou Nenhum","Agatha Christie",1939,"Mistério|Clássico|Thriller","Whodunit|Plot twist|Sobrevivência","Terceira pessoa|Atmosférico|Ritmo acelerado","Dez desconhecidos numa ilha, morrendo um a um."],
+["Um Lugar Bem Longe Daqui","Delia Owens",2018,"Ficção Literária|Mistério|Romance","Amadurecimento|Investigação|Sobrevivência","Terceira pessoa|Poético/Lírico|Atmosférico","Kya, a 'Menina do Brejo', vira suspeita de um assassinato."],
+["Rebecca","Daphne du Maurier",1938,"Gótico|Clássico|Mistério","Segredos de família|Obsessão|Plot twist","Primeira pessoa|Atmosférico|Sombrio","A nova Sra. de Winter vive à sombra da primeira esposa."],
+["Gótico Mexicano","Silvia Moreno-Garcia",2020,"Terror|Gótico|Ficção Histórica","Segredos de família|Investigação","Terceira pessoa|Atmosférico|Sombrio|Ritmo lento","Noemí visita uma mansão decadente para resgatar a prima."],
+["It: A Coisa","Stephen King",1986,"Terror","Found family|Amadurecimento|Trauma/Cura","Múltiplos POVs|Sombrio|Escrita densa","Um grupo de amigos enfrenta uma entidade que assume a forma do medo."],
+["O Iluminado","Stephen King",1977,"Terror|Clássico","Segredos de família|Obsessão","Terceira pessoa|Sombrio|Atmosférico","Jack aceita ser zelador de um hotel isolado durante o inverno."],
+["Caixa de Pássaros","Josh Malerman",2014,"Terror|Thriller","Sobrevivência","Terceira pessoa|Capítulos curtos|Ritmo acelerado|Sombrio","Algo lá fora enlouquece quem olha. Malorie precisa atravessar o rio vendada."],
+["Frankenstein","Mary Shelley",1818,"Clássico|Gótico|Ficção Científica","Moralmente cinza|Obsessão","Formato diferente|Introspectivo|Atmosférico","O cientista que deu vida a uma criatura e a abandonou."],
+["O Retrato de Dorian Gray","Oscar Wilde",1890,"Clássico|Gótico","Imortalidade|Moralmente cinza|Obsessão","Terceira pessoa|Diálogos afiados|Poético/Lírico","Um retrato envelhece no lugar do belo Dorian."],
+["1984","George Orwell",1949,"Distopia|Clássico|Ficção Científica","Crítica social|Amor proibido","Terceira pessoa|Sombrio|Escrita densa","O Grande Irmão está de olho em você."],
+["O Conto da Aia","Margaret Atwood",1985,"Distopia|Ficção Literária","Crítica social|Sobrevivência","Primeira pessoa|Introspectivo|Sombrio","Offred vive como aia em Gilead, uma teocracia totalitária."],
+["Duna","Frank Herbert",1965,"Ficção Científica|Clássico","Escolhido(a)|Intrigas políticas|Sobrevivência","Terceira pessoa|Worldbuilding rico|Escrita densa","Paul Atreides e o planeta deserto de Arrakis."],
+["Projeto Ave Maria","Andy Weir",2021,"Ficção Científica","Sobrevivência|Found family","Primeira pessoa|Humor|Ritmo acelerado","Um professor acorda sozinho numa nave sem lembrar como chegou ali."],
+["Perdido em Marte","Andy Weir",2011,"Ficção Científica","Sobrevivência","Primeira pessoa|Humor|Formato diferente","Um astronauta é deixado para trás em Marte."],
+["O Guia do Mochileiro das Galáxias","Douglas Adams",1979,"Ficção Científica|Clássico","Found family","Terceira pessoa|Humor|Leve e divertido","A Terra é demolida e Arthur Dent pega carona numa nave."],
+["Klara e o Sol","Kazuo Ishiguro",2021,"Ficção Científica|Ficção Literária","Amadurecimento|Crítica social","Primeira pessoa|Introspectivo|Ritmo lento","Uma amiga artificial observa o mundo e a menina de quem cuida."],
+["Não Me Abandone Jamais","Kazuo Ishiguro",2005,"Ficção Literária|Distopia","Amadurecimento|Segredos de família|Morte de personagem","Primeira pessoa|Introspectivo|Emocionante (chorei)|Ritmo lento","Kathy relembra a infância num internato inglês com um segredo terrível."],
+["A Biblioteca da Meia-Noite","Matt Haig",2020,"Ficção Literária|Fantasia","Segunda chance|Trauma/Cura","Terceira pessoa|Escrita simples/fluida|Capítulos curtos","Entre a vida e a morte, Nora pode experimentar todas as vidas que poderia ter vivido."],
+["Antes que o Café Esfrie","Toshikazu Kawaguchi",2015,"Ficção Literária|Realismo Mágico","Viagem no tempo|Segunda chance","Terceira pessoa|Aconchegante|Emocionante (chorei)","Num café de Tóquio é possível voltar no tempo — mas só até o café esfriar."],
+["A Menina que Roubava Livros","Markus Zusak",2005,"Ficção Histórica|Drama","Found family|Morte de personagem|Escritores/Livros","Formato diferente|Poético/Lírico|Emocionante (chorei)","A Morte narra a história de Liesel na Alemanha nazista."],
+["O Rouxinol","Kristin Hannah",2015,"Ficção Histórica|Drama","Sobrevivência|Segredos de família","Múltiplos POVs|Emocionante (chorei)","Duas irmãs resistem à ocupação nazista na França."],
+["Cem Anos de Solidão","Gabriel García Márquez",1967,"Realismo Mágico|Clássico|Ficção Literária","Segredos de família","Terceira pessoa|Escrita densa|Poético/Lírico","Sete gerações da família Buendía em Macondo."],
+["Dom Casmurro","Machado de Assis",1899,"Literatura Brasileira|Clássico","Narrador não confiável|Obsessão|Amor proibido","Primeira pessoa|Humor|Introspectivo|Capítulos curtos","Bentinho e a eterna dúvida: Capitu traiu ou não traiu?"],
+["Memórias Póstumas de Brás Cubas","Machado de Assis",1881,"Literatura Brasileira|Clássico","Crítica social|Anti-herói","Primeira pessoa|Humor|Capítulos curtos","Um defunto-autor conta a própria vida com ironia."],
+["Capitães da Areia","Jorge Amado",1937,"Literatura Brasileira|Clássico","Found family|Crítica social|Amadurecimento","Terceira pessoa|Emocionante (chorei)","Meninos de rua sobrevivem em Salvador."],
+["Torto Arado","Itamar Vieira Junior",2019,"Literatura Brasileira|Ficção Literária","Segredos de família|Crítica social","Múltiplos POVs|Poético/Lírico|Atmosférico","Duas irmãs no sertão baiano e um acidente que as une para sempre."],
+["Tudo é Rio","Carla Madeira",2014,"Literatura Brasileira|Ficção Literária|Drama","Triângulo amoroso|Trauma/Cura|Segunda chance","Poético/Lírico|Emocionante (chorei)|Sombrio","Dalva, Venâncio e Lucy num triângulo de amor, dor e perdão."],
+["A Hora da Estrela","Clarice Lispector",1977,"Literatura Brasileira|Clássico","Crítica social","Introspectivo|Poético/Lírico|Formato diferente","Macabéa, nordestina no Rio, e o narrador que a inventa."],
+["O Avesso da Pele","Jeferson Tenório",2020,"Literatura Brasileira|Ficção Literária","Crítica social|Segredos de família|Trauma/Cura","Introspectivo|Emocionante (chorei)","Um filho reconstrói a história do pai, professor negro morto pela polícia."],
+["Mulherzinhas","Louisa May Alcott",1868,"Clássico|Drama","Found family|Amadurecimento|Friends to lovers","Terceira pessoa|Aconchegante|Emocionante (chorei)","As irmãs March crescendo durante a Guerra Civil americana."],
+["Heartstopper","Alice Oseman",2019,"HQ/Mangá|LGBTQIA+|Young Adult","Friends to lovers|Amadurecimento|Esportes","Aconchegante|Leve e divertido|Sem cenas explícitas","Charlie e Nick: de colegas de sala a algo mais."],
+["Aristóteles e Dante Descobrem os Segredos do Universo","Benjamin Alire Sáenz",2012,"Young Adult|LGBTQIA+|Contemporâneo","Friends to lovers|Amadurecimento|Slow burn","Primeira pessoa|Poético/Lírico|Capítulos curtos|Introspectivo","Dois garotos solitários formam uma amizade que muda tudo."],
+["O Ódio que Você Semeia","Angie Thomas",2017,"Young Adult|Contemporâneo|Drama","Crítica social|Amadurecimento","Primeira pessoa|Emocionante (chorei)|Humor","Starr testemunha um policial matar seu amigo de infância."],
+["Sapiens","Yuval Noah Harari",2011,"Não-ficção","Crítica social","Escrita simples/fluida","Uma breve história da humanidade."],
+["Hábitos Atômicos","James Clear",2018,"Não-ficção","Trauma/Cura","Escrita simples/fluida|Capítulos curtos","Pequenas mudanças, resultados notáveis."],
+["O Diário de Anne Frank","Anne Frank",1947,"Não-ficção|Clássico","Sobrevivência|Amadurecimento","Formato diferente|Primeira pessoa|Emocionante (chorei)","O diário de uma menina judia escondida durante a Segunda Guerra."],
+["Uma Corte de Névoa e Fúria","Sarah J. Maas",2016,"Romantasia|Fantasia|New Adult","Fadas/Cortes feéricas|Found family|Moralmente cinza|Trauma/Cura|Slow burn","Primeira pessoa|Spicy 🌶️|Worldbuilding rico","Feyre tenta se recuperar dos traumas Sob a Montanha e descobre a Corte Noturna."],
+["A Serpente e as Asas da Noite","Carissa Broadbent",2022,"Romantasia|Fantasia|New Adult","Vampiros|Competição|Enemies to lovers|Moralmente cinza","Primeira pessoa|Spicy 🌶️|Sombrio|Worldbuilding rico","Oraya, humana adotada por um rei vampiro, entra num torneio mortal."],
+["Lightlark","Alex Aster",2022,"Romantasia|Fantasia|Young Adult","Competição|Triângulo amoroso|Plot twist|Realeza","Primeira pessoa|Ritmo acelerado|Sem cenas explícitas","A cada cem anos, governantes amaldiçoados disputam um jogo mortal na ilha de Lightlark."],
+["Assistente do Vilão","Hannah Nicole Maehrer",2023,"Romantasia|Comédia Romântica|Fantasia","Grumpy x Sunshine|Romance de escritório|Slow burn|Found family","Terceira pessoa|Humor|Leve e divertido|Sem cenas explícitas","Evie aceita um emprego como assistente do Vilão mais temido do reino."],
+["O Acordo","Elle Kennedy",2015,"Romance|New Adult|Comédia Romântica","Fake dating|Esportes|Grumpy x Sunshine","Múltiplos POVs|Spicy 🌶️|Humor","Hannah dá aulas ao astro do hóquei em troca de um encontro falso."],
+["O Segredo da Empregada","Freida McFadden",2023,"Thriller","Plot twist|Segredos de família|Narrador não confiável","Primeira pessoa|Capítulos curtos|Ritmo acelerado|Escrita simples/fluida","Millie volta a trabalhar numa cobertura com um quarto que ninguém pode abrir."],
+["A Professora","Freida McFadden",2024,"Thriller","Plot twist|Narrador não confiável|Segredos de família","Múltiplos POVs|Capítulos curtos|Ritmo acelerado","Uma professora, um aluno problemático e um escândalo numa escola."],
+["Dias Perfeitos","Raphael Montes",2014,"Thriller|Literatura Brasileira","Obsessão|Plot twist|Moralmente cinza","Terceira pessoa|Sombrio|Ritmo acelerado","Um estudante de medicina obcecado sequestra a garota por quem se apaixonou."],
+["Suicidas","Raphael Montes",2012,"Thriller|Mistério|Literatura Brasileira","Investigação|Plot twist|Segredos de família","Formato diferente|Sombrio","Nove jovens num porão, uma roleta-russa — e as mães que buscam a verdade um ano depois."],
+["Bom Dia, Verônica","Andrea Killmore",2016,"Thriller|Literatura Brasileira","Investigação|Obsessão|Crítica social","Primeira pessoa|Sombrio|Ritmo acelerado","Uma secretária da polícia investiga por conta própria um assassino em série."],
+["Rei da Ira","Ana Huang",2022,"Romance|New Adult|Dark Romance","Casamento arranjado|Grumpy x Sunshine|Enemies to lovers","Múltiplos POVs|Spicy 🌶️","Vivian é prometida em casamento ao frio bilionário Dante Russo."],
+["Um de Nós Está Mentindo","Karen M. McManus",2017,"Mistério|Young Adult|Thriller","Whodunit|Investigação|Segredos de família|Plot twist","Múltiplos POVs|Ritmo acelerado|Capítulos curtos","Cinco alunos entram na detenção; só quatro saem vivos."],
+["Belo Desastre","Jamie McGuire",2011,"Romance|New Adult","Amor proibido|Obsessão|Friends to lovers","Primeira pessoa|Spicy 🌶️|Escrita simples/fluida","A boa moça Abby faz uma aposta com o lutador bad boy Travis."],
+["After","Anna Todd",2014,"Romance|New Adult","Amor proibido|Enemies to lovers|Obsessão","Primeira pessoa|Spicy 🌶️|Escrita simples/fluida","Tessa conhece o rebelde Hardin na faculdade."],
+["Cinquenta Tons de Cinza","E. L. James",2011,"Romance|Dark Romance","Obsessão|Trauma/Cura|Amor proibido","Primeira pessoa|Spicy 🌶️|Escrita simples/fluida","Anastasia se envolve com o enigmático bilionário Christian Grey."],
+["A Mulher na Janela","A. J. Finn",2018,"Thriller|Mistério","Narrador não confiável|Plot twist|Investigação","Primeira pessoa|Capítulos curtos|Atmosférico","Uma mulher agorafóbica acredita ter testemunhado um crime na casa vizinha."],
+["Confesse","Colleen Hoover",2015,"Romance|New Adult|Drama","Segredos de família|Amor proibido","Múltiplos POVs|Emocionante (chorei)|Formato diferente","Auburn conhece um artista que transforma confissões anônimas em quadros."],
+["Uma Segunda Chance","Colleen Hoover",2022,"Romance|Drama|Contemporâneo","Segunda chance|Trauma/Cura|Amor proibido","Múltiplos POVs|Emocionante (chorei)","Kenna sai da prisão e tenta se reaproximar da filha."],
+["Por Lugares Incríveis","Jennifer Niven",2015,"Young Adult|Romance|Drama","Trauma/Cura|Morte de personagem|Amadurecimento","Múltiplos POVs|Emocionante (chorei)","Violet e Finch se conhecem no alto da torre da escola."],
+];
+const CATALOG = RAW.map(([title,author,year,g,t,s,desc])=>({title,author,year,genres:g.split('|'),tropes:t.split('|'),styles:s.split('|'),desc}));
+
+/* =================== ESTADO =================== */
+const KEY='minhaEstante.v1', COVERKEY='minhaEstante.covers';
+let state = load();
+const PRESET_COVERS = {"1984":"https://covers.openlibrary.org/b/id/9267242-M.jpg","reinodeintrigas":"https://m.media-amazon.com/images/I/91ClnGAriBL._AC_UY436_QL65_.jpg","sanguesobrebrighthaven":"https://m.media-amazon.com/images/I/51feuypxM7L._AC_UY436_QL65_.jpg","omassacredafamiliahope":"https://m.media-amazon.com/images/I/815bfY-u6-L._AC_UY436_QL65_.jpg","variavelimprevista":"https://m.media-amazon.com/images/I/81VC0Nc4s8L._AC_UY436_QL65_.jpg","devoltapramim":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/eb/2d/33/eb2d33cb-9993-65eb-c08c-2abd3731c79d/9788530601980.jpg/400x600bb.jpg","asvacasnaomeolhammaisnacara":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/76/b3/79/76b3791a-6d66-5837-1f18-5ed9de9cfa6f/1066574631.jpg/400x600bb.jpg","diadaceifa":"https://m.media-amazon.com/images/I/71TBd5jPsKL._AC_UY436_QL65_.jpg","todasasmentirasmindfck4":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/44/2f/70/442f70bf-5c46-5ab9-29cf-e3650f5f592a/1064725425.jpg/400x600bb.jpg","tudoquedeixamosinacabado":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/e9/a7/43/e9a7435b-f7b1-bd15-af6f-c872c8f4cf62/9786555656213.jpg/400x600bb.jpg","festaemvermelhomindfck5":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f7/7d/00/f77d0091-c054-55ae-401a-01551bff66e1/1065335968.jpg/400x600bb.jpg","magiaoculta":"https://m.media-amazon.com/images/I/81K-IHy4pxL._AC_UY436_QL65_.jpg","norastrodamentira":"https://m.media-amazon.com/images/I/71MqLm41JqL._AC_UY436_QL65_.jpg","oerro":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/e6/3b/05/e63b0590-22dd-0250-473a-62cd65c8dca0/1016031591.jpg/400x600bb.jpg","oriscomindfck1":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/cb/0f/08/cb0f0881-089d-29f7-a7f2-b4474795eacc/1063376626.jpg/400x600bb.jpg","umpequenodesviomindfck2":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/1e/1d/18/1e1d18a0-e7e9-5e41-64b0-176bc72453ea/1064167552.jpg/400x600bb.jpg","anjoescarlatemindfck3":"https://m.media-amazon.com/images/I/81ufbofb7wL._AC_UY436_QL65_.jpg","assombrasdanoite":"https://m.media-amazon.com/images/I/91jpDYTvclL._AC_UY436_QL65_.jpg","umexperimentodeamoremnovayork":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/65/1f/39/651f3946-7e7b-012a-8190-41a4a7280eb3/9786555654752.jpg/400x600bb.jpg","onomedovento":"https://m.media-amazon.com/images/I/81CGmkRG9GL._AC_UY436_QL65_.jpg","jogodeamorparadois":"https://m.media-amazon.com/images/I/81ipWb06JQL._AC_UY436_QL65_.jpg","alchemised":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ac/31/30/ac31301f-a373-535d-c076-5a68dd985555/9780593972717.d.jpg/400x600bb.jpg","amoremjogo":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f4/e9/c6/f4e9c62a-2d0a-75ce-94be-dcec42ed2b98/9786555656404.jpg/400x600bb.jpg","umamorproblematicodeverao":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/3d/6f/4b/3d6f4bc1-c448-ac2e-07c5-c244ed464290/9786555658248.jpg/400x600bb.jpg","quasenamorados":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/58/4b/47/584b47ea-3602-a720-b0bc-2002f9290b56/1066977511.jpg/400x600bb.jpg","aconteceunaqueleverao":"https://m.media-amazon.com/images/I/617d7u+qI9L._AC_UY436_QL65_.jpg","amorporengano":"https://m.media-amazon.com/images/I/61NIKTSzi1L._AC_UY436_QL65_.jpg","imperiodetempestades":"https://m.media-amazon.com/images/I/81itwsT5J+L._AC_UY436_QL65_.jpg","reinodecinzas":"https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/68/d0/78/68d0787e-7d2b-2e82-c66c-f35c33c972f0/1028515359.jpg/400x600bb.jpg","torredoalvorecer":"https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/b8/41/6e/b8416ea7-908c-0041-a18c-b339eee05928/1025053552.jpg/400x600bb.jpg","rainhadassombras":"https://m.media-amazon.com/images/I/81nK4Yiz8SL._AC_UY436_QL65_.jpg","herdeiradofogo":"https://is1-ssl.mzstatic.com/image/thumb/Publication118/v4/28/bf/96/28bf9686-bdcf-406f-f096-3d40cac3cb49/1022079493.jpg/400x600bb.jpg","coroadameianoite":"https://is1-ssl.mzstatic.com/image/thumb/Publication118/v4/df/a6/89/dfa689af-b917-5f08-69d9-733ea3268138/1022085334.jpg/400x600bb.jpg","fireobsession":"https://m.media-amazon.com/images/I/61OBFYtsNvL._AC_UY436_QL65_.jpg","queridatia":"https://m.media-amazon.com/images/I/81GsqAHkX5L._AC_UY436_QL65_.jpg","terrapartida":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/76/13/44/761344ad-14ca-1966-02d2-2a04ffc1a13b/9788551012932.jpg/400x600bb.jpg","casasestranhas":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/f7/7e/ea/f77eeadb-0830-7c69-4fcb-79120ebe8525/9788551013090.jpg/400x600bb.jpg","noiva":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/f8/88/3a/f8883a36-8bfd-4f31-c338-e5e08642c948/9786555656046.jpg/400x600bb.jpg","tronodevidro":"https://is1-ssl.mzstatic.com/image/thumb/Publication113/v4/5f/1a/8c/5f1a8cc5-96a7-402a-0d76-bf5b22ee2355/1031661836.jpg/400x600bb.jpg","nofundoeamor":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/95/f4/42/95f44213-44ec-d185-c9df-dd9d1c3a45eb/9786555657609.jpg/400x600bb.jpg","seteanosentrenos":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/3b/4f/cf/3b4fcf15-de68-1e91-9976-bf6cc0916d24/9786555657647.jpg/400x600bb.jpg","umafamiliafeliz":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/cb/ed/dc/cbeddc9b-11ed-413b-794c-77d371ad6059/1043350865.jpg/400x600bb.jpg","caraval":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/ff/98/51/ff9851aa-0625-645e-3331-0fc0d38548b6/1037960646.jpg/400x600bb.jpg","todasasminhaslibelulas":"https://m.media-amazon.com/images/I/81c+43m69uL._AC_UY436_QL65_.jpg","amorteoricamente":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/81/7b/e0/817be086-fdaa-0a84-abc3-eff1cd55dfb2/9786555655261.jpg/400x600bb.jpg","casamentoperfeito":"https://m.media-amazon.com/images/I/71s262c0euL._AC_UY436_QL65_.jpg","naoconteaninguem":"https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/0e/40/68/0e4068c9-b23a-1ac5-6dc9-3ed95ed8a491/9788580410082_CAPAnova.jpg/400x600bb.jpg","oherdeiroperdido":"https://m.media-amazon.com/images/I/91nL6deptvL._AC_UY436_QL65_.jpg","deusesdeneon":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/60/7d/4a/607d4aee-b794-a721-1aa4-acc651c3d17e/1039800196.jpg/400x600bb.jpg","amorporacidente":"https://m.media-amazon.com/images/I/81y6AT4bq+L._AC_UY436_QL65_.jpg","inimizadecolorida":"https://m.media-amazon.com/images/I/81oV8Wyz64L._AC_UY436_QL65_.jpg","tudoerio":"https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/f4/e6/1e/f4e61e78-e45d-cd21-940b-88538e3557ea/1033041482.jpg/400x600bb.jpg","oonibusdaenergia":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/60/2a/db/602adb9b-4379-886f-75f3-e03433c04d53/9786555645484.jpg/400x600bb.jpg","umafarsadeamornaespanha":"https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/56/2d/04/562d041c-33d6-6b3f-ba4d-29283083bf4d/9786555654363.jpg/400x600bb.jpg","tempestadedeonix":"https://m.media-amazon.com/images/I/91A6Xuvs+3L._AC_UY436_QL65_.jpg","chamadeferro":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/2d/98/f3/2d98f3c1-d76a-c5ec-7f7f-b1e73c0199b8/1046074744.jpg/400x600bb.jpg","quartaasa":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/79/5f/54/795f54e1-8f24-04d4-c5c0-fdb12bb0a0d7/1043280070.jpg/400x600bb.jpg","nuncaminta":"https://m.media-amazon.com/images/I/81-Hk3onFyL._AC_UY436_QL65_.jpg","semcoracao":"https://m.media-amazon.com/images/I/81zLbuC6jKL._AC_UY436_QL65_.jpg","jogosdeheranca":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/86/94/30/869430d0-a92d-3bb5-3445-d7f83b8873f8/ae2ff2ac-ce1b-40ff-8f0f-c36b9c237417_cover_image.jpg/400x600bb.jpg","oorfanatodasrtaperegrineparacriancaspeculiares":"https://is1-ssl.mzstatic.com/image/thumb/Publication42/v4/aa/cb/02/aacb02e1-0ca9-9601-2698-12b8d3842e11/9788580578911.jpg/400x600bb.jpg","oceifador":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/29/32/04/29320460-6349-88d4-7a42-746d46998a5a/1018491926.jpg/400x600bb.jpg","todasassuasimperfeicoes":"https://is1-ssl.mzstatic.com/image/thumb/Publication112/v4/c6/a6/56/c6a656fb-096d-6489-1534-e90b4fcdb285/1036514329.jpg/400x600bb.jpg","inferno":"https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/50/12/78/501278ad-965d-a106-494d-4e2e76ab38f0/9780385537865.d.jpg/400x600bb.jpg","depoisdevoce":"https://is1-ssl.mzstatic.com/image/thumb/Publication69/v4/6c/15/d1/6c15d10f-72f3-fc69-3ed8-f60544a30b83/9788580578652.jpg/400x600bb.jpg","comoeueraantesdevoce":"https://is1-ssl.mzstatic.com/image/thumb/Publication113/v4/79/80/16/79801600-d4b3-819a-b4b7-1fd032987acb/9788580573268.jpg/400x600bb.jpg","caixadepassaros":"https://is1-ssl.mzstatic.com/image/thumb/Publication115/v4/d2/56/bf/d256bf01-82cf-02b9-0cad-05423245fe8d/9788551003848.jpg/400x600bb.jpg","reconstruindoamelia":"https://m.media-amazon.com/images/I/81ZzDMLiJlL._AC_UY436_QL65_.jpg","odestinodotigre":"https://m.media-amazon.com/images/I/91sn-B-qTEL._AC_UY436_QL65_.jpg","aviagemdotigre":"https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/83/7d/73/837d7397-b259-444c-e1ff-2f5db8a7cdc2/TIGER_S_DREAM_fb_cover.jpg/400x600bb.jpg","tempestadedeguerra":"https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/9c/4e/fe/9c4efe22-c37d-3ca1-60f3-1b14f59f6531/1024830356.jpg/400x600bb.jpg","aprisaodorei":"https://is1-ssl.mzstatic.com/image/thumb/Publication111/v4/c7/62/54/c7625465-9f80-c5c6-5df6-3270282f9e42/1017930700.jpg/400x600bb.jpg","coroacruel":"https://is1-ssl.mzstatic.com/image/thumb/Publication49/v4/2a/a1/94/2aa1945c-f4d1-e8af-af8b-abf3c7da38ed/1013927098.jpg/400x600bb.jpg","espadadevidro":"https://m.media-amazon.com/images/I/71Od3CnIndL._AC_UY436_QL65_.jpg","arainhavermelha":"https://is1-ssl.mzstatic.com/image/thumb/Publication49/v4/b3/7a/8e/b37a8ee4-298f-d6cc-f429-d9b1ef101d55/1013927064.jpg/400x600bb.jpg","alistadeconvidados":"https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/74/4e/53/744e532d-78ae-0829-61e1-ae9aec6821b3/9786555601510.jpg/400x600bb.jpg","desangueecinzas":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/2d/b3/5d/2db35d58-d2bb-cef2-07f8-84467c4b7712/1036231411.jpg/400x600bb.jpg","todasuacrossfire1":"https://is1-ssl.mzstatic.com/image/thumb/Publication69/v4/63/40/cf/6340cf5b-9788-9681-5ac0-6ce4bcca1ac2/1013938541.jpg/400x600bb.jpg","profundamentesuacrossfire2":"https://is1-ssl.mzstatic.com/image/thumb/Publication69/v4/eb/4c/3b/eb4c3be5-4105-32cc-c7b8-a05216557dd1/1013936164.jpg/400x600bb.jpg","parasempresuacrossfire3":"https://is1-ssl.mzstatic.com/image/thumb/Publication69/v4/14/c2/06/14c206f9-de61-7fba-4ea4-b50902d17ffa/1013931777.jpg/400x600bb.jpg","somentesuacrossfire4":"https://is1-ssl.mzstatic.com/image/thumb/Publication49/v4/22/97/02/22970238-b1d9-a648-09fc-5ac10e14bbfa/1013924301.jpg/400x600bb.jpg","jantarsecreto":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/ab/5b/46/ab5b467b-0944-435a-9cfd-218ba4b478dc/1017040245.jpg/400x600bb.jpg","todoseucrossfire5":"https://is1-ssl.mzstatic.com/image/thumb/Publication49/v4/c8/46/45/c84645e9-bd47-c0aa-9fd5-f9f1619ba211/1013927320.jpg/400x600bb.jpg","verity":"https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/31/04/66/31046671-1d53-eef3-6dd0-a6db859220d3/1031034141.jpg/400x600bb.jpg","ahipotesedoamor":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/d7/39/ea/d739eaa2-abfd-b62f-add3-5f5f5f65b329/9786555654127_20220908115807.jpg/400x600bb.jpg","ossetemaridosdeevelynhugo":"https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/13/4a/55/134a559d-fa8a-e916-bb53-3c382c610b29/1029791603.jpg/400x600bb.jpg","eassimquecomeca":"https://m.media-amazon.com/images/I/81Izv2GRWoL._AC_UY436_QL65_.jpg","ojogodoamoreodio":"https://is1-ssl.mzstatic.com/image/thumb/Publication118/v4/59/74/a8/5974a8f8-b9c1-8bbd-94f2-02a2e2d64898/9788550302676.jpg/400x600bb.jpg","cortedeespinhoserosas":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/6b/50/2f/6b502f8e-1d86-91ea-1425-9ee77badaa0d/1069577763.jpg/400x600bb.jpg","cidadedaluacrescentecasadeterraesangue":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/a5/c3/b5/a5c3b504-93e0-f5ca-aa32-fb8006e4c1fb/1035633138.jpg/400x600bb.jpg","oprincipecruel":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/f3/70/7f/f3707f54-85c8-7269-33fa-eb003af16885/1026380020.jpg/400x600bb.jpg","sombraeossos":"https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/67/a4/ea/67a4ea11-99a9-3cc1-766e-57f4f9da6e55/1033126929.jpg/400x600bb.jpg","sixofcrowssangueementiras":"https://is1-ssl.mzstatic.com/image/thumb/Publication112/v4/7b/2f/bb/7b2fbb15-f931-731d-0359-bce2c3886b15/9788419251305.jpeg/400x600bb.jpg","umachamaentreascinzas":"https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/24/03/ed/2403ede5-31a1-f3cb-7886-e3c5136a6452/1022056723.jpg/400x600bb.jpg","powerless":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/68/1e/6f/681e6fae-4187-2b92-894f-80387b616d88/1045450887.jpg/400x600bb.jpg","eraumavezumcoracaopartido":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/02/14/57/0214579b-4434-ca53-97de-4a3642191e9f/1036090643.jpg/400x600bb.jpg","ocaminhodosreis":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/09/dd/06/09dd06a0-f2cf-16e9-9d17-0bf636484d1b/1037881982.jpg/400x600bb.jpg","mistbornoimperiofinal":"https://m.media-amazon.com/images/I/61oP2JqzhTL._AC_UY436_QL65_.jpg","harrypottereapedrafilosofal":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/dc/6d/61/dc6d61c9-91a0-9eba-25fb-911a1c6ed8fd/9781781103685.jpg/400x600bb.jpg","osenhordosaneis":"https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/03/72/b3/0372b364-223c-a298-a947-90923f4fcc95/1029793328.jpg/400x600bb.jpg","aguerradapapoula":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/3d/41/2b/3d412b5d-fec5-f11c-b5ac-37c94120d220/9786555604351.jpg/400x600bb.jpg","aguerradostronos":"https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/77/f2/62/77f2621d-ebf9-164a-08a5-ab6894a9fb79/1028519302.jpg/400x600bb.jpg","babel":"https://m.media-amazon.com/images/I/61ToiOLvMCL._AC_UY436_QL65_.jpg","circe":"https://is1-ssl.mzstatic.com/image/thumb/Publication113/v4/a4/fa/48/a4fa4887-5d06-88e8-77e0-5638afc376cd/9780316556330.jpg/400x600bb.jpg","acancaodeaquiles":"https://is1-ssl.mzstatic.com/image/thumb/Publication125/v4/1e/7b/e2/1e7be25b-0c2a-68e3-5ee4-047c4045bd51/1034480564.jpg/400x600bb.jpg","avidainvisiveldeaddielarue":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/80/29/a4/8029a477-1747-e3f1-a468-473e0bb8f707/1034434835.jpg/400x600bb.jpg","umtommaisescurodemagia":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/3c/b2/71/3cb2712b-c77a-0b8d-8d3a-e91f6f012429/1041960293.jpg/400x600bb.jpg","ocircodanoite":"https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/30/d4/77/30d47717-d1b1-1cec-f8dd-663984325731/9780307947871.jpg/400x600bb.jpg","lendaslattes":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/f6/85/3e/f6853e1d-0be7-2cd3-2a9f-d2fe59730fc6/9788551006771.jpg/400x600bb.jpg","crepusculo":"https://m.media-amazon.com/images/I/51WmZ6R3cQL._AC_UY436_QL65_.jpg","cidadedosossos":"https://is1-ssl.mzstatic.com/image/thumb/Publication118/v4/a7/8f/75/a78f7542-ab77-2a88-fb7a-0f6618d5cd29/1022097693.jpg/400x600bb.jpg","acasanomarceruleo":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/a7/8f/8b/a78f8bbc-ff04-bf98-1084-67708e4e3102/9789899096646.jpg/400x600bb.jpg","jogosvorazes":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/cf/6e/5c/cf6e5c72-549f-fb82-1a21-5d0fc364d034/1022045940.jpg/400x600bb.jpg","aselecao":"https://is1-ssl.mzstatic.com/image/thumb/Publication69/v4/3c/c5/bd/3cc5bdef-6ec1-0051-4a86-604a2317dc22/1013925258.jpg/400x600bb.jpg","daisyjonesthesix":"https://is1-ssl.mzstatic.com/image/thumb/Publication113/v4/cd/8e/53/cd8e5342-3760-7e6e-8d92-c0f7c1c37ad7/1028550992.jpg/400x600bb.jpg","novembro9":"https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/05/ff/da/05ffdacb-e586-446c-e704-1a2796a8690c/1022043861.jpg/400x600bb.jpg","divergente":"https://m.media-amazon.com/images/I/91-7xex0eTL._AC_UY436_QL65_.jpg","leituradeverao":"https://is1-ssl.mzstatic.com/image/thumb/Publication112/v4/7f/14/86/7f148614-28e7-ba01-8e24-81e34691c9cb/1036991147.jpg/400x600bb.jpg","loucosporlivros":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/42/42/ba/4242ba3c-8eae-09b8-4dc3-5c00da8bb30d/1040456293.jpg/400x600bb.jpg","deferiascomvoce":"https://m.media-amazon.com/images/I/71PHtFqzj9L._AC_UY436_QL65_.jpg","vermelhobrancoesangueazul":"https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/ff/82/d8/ff82d884-e174-1fdb-2c31-f442d5a50dbd/1029791629.jpg/400x600bb.jpg","twistedlove":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/b2/3e/42/b23e4288-af44-1563-fb2f-29dd63e747db/1040170233.jpg/400x600bb.jpg","icebreaker":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/55/9d/3f/559d3f4a-e6ef-4f46-8563-c678cb3c0058/9788702415346.jpeg/400x600bb.jpg","paratodososgarotosquejaamei":"https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/81/72/23/8172239e-af75-2093-039e-829c16980e0c/9788580577273.jpg/400x600bb.jpg","umdia":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/dc/2e/61/dc2e61ac-cc56-ca27-2fdc-482ba49ba43d/9788580570762.jpg/400x600bb.jpg","oduqueeeubridgerton":"https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/98/ef/77/98ef7762-3a7a-4dd9-fbe8-38ca4c608e5f/9788580411478_sobrecapaNetflix.jpg/400x600bb.jpg","omorrodosventosuivantes":"https://m.media-amazon.com/images/I/81uiopgX69L._AC_UY436_QL65_.jpg","apacientesilenciosa":"https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/28/72/a4/2872a4c6-ae79-63dd-ffc3-8064898ce97e/1028032744.jpg/400x600bb.jpg","garotaexemplar":"https://m.media-amazon.com/images/I/510k5EkYuWL._AC_UY436_QL65_.jpg","itacoisa":"https://m.media-amazon.com/images/I/91g9Dvtf+jL._AC_UY436_QL65_.jpg","ocontodaaia":"https://m.media-amazon.com/images/I/81His99OcyL._AC_UY436_QL65_.jpg","projetoavemaria":"https://m.media-amazon.com/images/I/71WHm-uP2OL._AC_UY436_QL65_.jpg","orouxinol":"https://m.media-amazon.com/images/I/71fkOQuKS5L._AC_UY436_QL65_.jpg","cemanosdesolidao":"https://m.media-amazon.com/images/I/71Wf+8odvsL._AC_UY436_QL65_.jpg","heartstopper":"https://m.media-amazon.com/images/I/71uM2y5+2iL._AC_UY436_QL65_.jpg","sapiens":"https://m.media-amazon.com/images/I/51rmrptusfL._AC_UY436_QL65_.jpg","aprofessora":"https://m.media-amazon.com/images/I/81Lyq240udL._AC_UY436_QL65_.jpg","cinquentatonsdecinza":"https://m.media-amazon.com/images/I/61LCX9k9J8L._AC_UY436_QL65_.jpg","otommaisgeladodeazul":"https://m.media-amazon.com/images/I/91yHmY6WM+L._AC_UY436_QL65_.jpg","aovelhaeodragaoarestauracao":"https://m.media-amazon.com/images/I/71gVhKFKq1L._AC_UY436_QL65_.jpg","feia":"https://m.media-amazon.com/images/I/512f45uLTIL._AC_UY436_QL65_.jpg","oresgatedotigre":"https://m.media-amazon.com/images/I/91DSrtN0OKL._AC_UY436_QL65_.jpg","aempregada":"https://m.media-amazon.com/images/I/81qjGN2mqPL._AC_UY436_QL65_.jpg","amaldicaodotigre":"https://m.media-amazon.com/images/P/8580410266.01.LZZZZZZZ.jpg","eassimqueacaba":"https://m.media-amazon.com/images/I/91r5G8RxqfL._AC_UY436_QL65_.jpg","oladofeiodoamor":"https://m.media-amazon.com/images/I/81FEytag46L._AC_UY436_QL65_.jpg","serpenteepomba":"https://m.media-amazon.com/images/I/01AodW1Gh-L._AC_UY218_.jpg","melhordoquenosfilmes":"https://m.media-amazon.com/images/P/6555607289.01.LZZZZZZZ.jpg","milbeijosdegaroto":"https://m.media-amazon.com/images/I/81hK-E1S3lL._AC_UY436_QL65_.jpg","aculpaedasestrelas":"https://m.media-amazon.com/images/P/1627653627.01.LZZZZZZZ.jpg","orgulhoepreconceito":"https://m.media-amazon.com/images/P/1090581955.01.LZZZZZZZ.jpg","persuasao":"https://m.media-amazon.com/images/I/614Jh5yzXUL._AC_UY436_QL65_.jpg","janeeyre":"https://m.media-amazon.com/images/I/610ZWLAxlXS._AC_UY436_QL65_.jpg","agarotanotrem":"https://m.media-amazon.com/images/I/811JIZ4ZqiL._AC_UY436_QL65_.jpg","outlanderaviajantedotempo":"https://m.media-amazon.com/images/P/0385302304.01.LZZZZZZZ.jpg","manualdeassassinatoparaboasgarotas":"https://m.media-amazon.com/images/I/71fE-JgveUL._AC_UY436_QL65_.jpg","mentirosos":"https://m.media-amazon.com/images/P/8416555001.01.LZZZZZZZ.jpg","assassinatonoexpressodooriente":"https://covers.openlibrary.org/b/id/11100465-M.jpg","enaosobrounenhum":"https://covers.openlibrary.org/b/id/11172296-M.jpg","rebecca":"https://m.media-amazon.com/images/P/0752886215.01.LZZZZZZZ.jpg","oiluminado":"https://m.media-amazon.com/images/I/8147kKLLvOL._AC_UY436_QL65_.jpg","frankenstein":"https://m.media-amazon.com/images/I/61wqm194jbL._AC_UY436_QL65_.jpg","oretratodedoriangray":"https://covers.openlibrary.org/b/id/14314858-M.jpg","duna":"https://covers.openlibrary.org/b/id/11481354-M.jpg","perdidoemmarte":"https://covers.openlibrary.org/b/id/11447888-M.jpg","oguiadomochileirodasgalaxias":"https://m.media-amazon.com/images/P/2070437434.01.LZZZZZZZ.jpg","klaraeosol":"https://m.media-amazon.com/images/P/059346849X.01.LZZZZZZZ.jpg","abibliotecadameianoite":"https://m.media-amazon.com/images/I/81iqH8dpjuL._AC_UY436_QL65_.jpg","ameninaqueroubavalivros":"https://m.media-amazon.com/images/I/41v1m6BBtiL._AC_UY436_QL65_.jpg","antesqueocafeesfrie":"https://m.media-amazon.com/images/P/6588490593.01.LZZZZZZZ.jpg","domcasmurro":"https://m.media-amazon.com/images/P/152026237X.01.LZZZZZZZ.jpg","memoriaspostumasdebrascubas":"https://covers.openlibrary.org/b/id/123152-M.jpg","capitaesdaareia":"https://covers.openlibrary.org/b/id/4178919-M.jpg","tortoarado":"https://m.media-amazon.com/images/P/1839766409.01.LZZZZZZZ.jpg","ahoradaestrela":"https://covers.openlibrary.org/b/id/650866-M.jpg","oavessodapele":"https://m.media-amazon.com/images/P/8535933395.01.LZZZZZZZ.jpg","mulherzinhas":"https://m.media-amazon.com/images/I/91jjTBqfcNL._AC_UY436_QL65_.jpg","oodioquevocesemeia":"https://m.media-amazon.com/images/I/71xtPiSvNBL._AC_UY436_QL65_.jpg","aristotelesedantedescobremossegredosdouniverso":"https://m.media-amazon.com/images/P/1432849271.01.LZZZZZZZ.jpg","habitosatomicos":"https://m.media-amazon.com/images/I/81eT2pjx4jL._AC_UY436_QL65_.jpg","odiariodeannefrank":"https://covers.openlibrary.org/b/id/8584021-M.jpg","aserpenteeasasasdanoite":"https://m.media-amazon.com/images/I/81RjC2cOULL._AC_UY436_QL65_.jpg","lightlark":"https://covers.openlibrary.org/b/id/12917631-M.jpg","assistentedovilao":"https://m.media-amazon.com/images/P/1804993387.01.LZZZZZZZ.jpg","oacordo":"https://m.media-amazon.com/images/P/3492308570.01.LZZZZZZZ.jpg","osegredodaempregada":"https://m.media-amazon.com/images/P/6555655941.01.LZZZZZZZ.jpg","diasperfeitos":"https://m.media-amazon.com/images/P/8535924019.01.LZZZZZZZ.jpg","suicidas":"https://m.media-amazon.com/images/P/8564065576.01.LZZZZZZZ.jpg","bomdiaveronica":"https://m.media-amazon.com/images/I/71R65wm6kkL._AC_UY436_QL65_.jpg","reidaira":"https://m.media-amazon.com/images/I/81LwXqWogKL._AC_UY436_QL65_.jpg","umdenosestamentindo":"https://m.media-amazon.com/images/P/0241520770.01.LZZZZZZZ.jpg","after":"https://m.media-amazon.com/images/P/8408187066.01.LZZZZZZZ.jpg","amulhernajanela":"https://m.media-amazon.com/images/P/0062906135.01.LZZZZZZZ.jpg","umasegundachance":"https://m.media-amazon.com/images/I/813WvRoZ0HL._AC_UY436_QL65_.jpg","porlugaresincriveis":"https://m.media-amazon.com/images/I/918Maoi6OML._AC_UY436_QL65_.jpg","confesse":"https://m.media-amazon.com/images/P/8375154636.01.LZZZZZZZ.jpg"};
+let _savedCovers = {}; try { _savedCovers = JSON.parse(localStorage.getItem(COVERKEY)||'{}'); } catch(e) {}
+let coverCache = Object.assign({}, PRESET_COVERS);
+for (const [k, v] of Object.entries(_savedCovers)) if (v) coverCache[k] = v;
+function load(){ try{ return Object.assign({books:[],dismissed:[]}, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return {books:[],dismissed:[]}; } }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const STATUS={lido:'Lido',lendo:'Lendo',quero:'Quero ler',abandonado:'Abandonado'};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+function findCatalog(title){const n=norm(title);return CATALOG.find(c=>norm(c.title)===n)||CATALOG.find(c=>n.length>5&&(norm(c.title).includes(n)||n.includes(norm(c.title))));}
+function onShelf(title){const n=norm(title);return state.books.find(b=>norm(b.title)===n);}
+
+/* =================== ESTRELAS =================== */
+function starsHTML(v,size=16){let h=`<span class="stars" style="--sz:${size}px">`;for(let i=1;i<=5;i++)h+=`<span class="${v>=i?'full':v>=i-.5?'half':''}">★</span>`;return h+'</span>';}
+function starWidget(el,value,onChange,size=26){
+  el.innerHTML='';const w=document.createElement('span');w.className='stars edit';w.style.setProperty('--sz',size+'px');
+  let cur=value||0;
+  const paint=v=>[...w.children].forEach((s,i)=>s.className=v>=i+1?'full':v>=i+.5?'half':'');
+  for(let i=1;i<=5;i++){const s=document.createElement('span');s.textContent='★';
+    const val=e=>{const r=s.getBoundingClientRect();return (e.clientX-r.left)<r.width/2?i-.5:i;};
+    s.onmousemove=e=>paint(val(e));
+    s.onclick=e=>{const v=val(e);cur=(v===cur)?0:v;paint(cur);onChange(cur);};
+    w.appendChild(s);}
+  w.onmouseleave=()=>paint(cur);
+  const lbl=document.createElement('span');lbl.className='note';lbl.style.marginLeft='8px';
+  el.appendChild(w);paint(cur);return {set:v=>{cur=v;paint(v);}};
+}
+
+/* =================== CAPAS =================== */
+const PALETTE=[['#6b2d5c','#c06c84'],['#355c7d','#6c5b7b'],['#2a6f5e','#8fbc8f'],['#b5651d','#e8a628'],['#3d2c8d','#916bbf'],['#8e3f3f','#d4776a'],['#1f4e5f','#6aa6a6'],['#5c3d2e','#b08968']];
+function placeholder(title,author){let h=0;for(const c of title)h=(h*31+c.charCodeAt(0))>>>0;const [a,b]=PALETTE[h%PALETTE.length];
+  return `<div class="ph" style="background:linear-gradient(150deg,${a},${b})">${esc(title)}<small>${esc(author||'')}</small></div>`;}
+function coverHTML(b){ const url=b.cover||coverCache[norm(b.title)];
+  if(url) return `<img class="cover" src="${esc(url)}" loading="lazy" alt="" onerror="this.outerHTML=placeholderFor(this)" data-t="${esc(b.title)}" data-a="${esc(b.author)}">`;
+  return `<div data-cover="${esc(b.title)}" data-author="${esc(b.author)}">${placeholder(b.title,b.author)}</div>`; }
+window.placeholderFor=img=>placeholder(img.dataset.t,img.dataset.a);
+let coverQueue=[],coverBusy=false;
+function hydrateCovers(){ $$('[data-cover]').forEach(el=>{const k=norm(el.dataset.cover);if(coverCache[k]===undefined&&!coverQueue.some(q=>q.k===k))coverQueue.push({k,t:el.dataset.cover,a:el.dataset.author});}); runCoverQueue(); }
+async function runCoverQueue(){ if(coverBusy)return;coverBusy=true;
+  while(coverQueue.length){const {k,t,a}=coverQueue.shift();
+    try{const r=await fetch(`https://openlibrary.org/search.json?title=${encodeURIComponent(t.split(':')[0].split('(')[0])}&author=${encodeURIComponent(a)}&limit=3&fields=cover_i`);
+      const j=await r.json();const d=(j.docs||[]).find(d=>d.cover_i);coverCache[k]=d?`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`:'';
+    }catch(e){coverCache[k]='';}
+    localStorage.setItem(COVERKEY,JSON.stringify(coverCache));
+    if(coverCache[k]) $$('[data-cover]').filter(el=>norm(el.dataset.cover)===k).forEach(el=>{el.outerHTML=`<img class="cover" src="${coverCache[k]}" alt="">`;});
+  } coverBusy=false; }
+
+/* =================== ESTANTE =================== */
+let shelfStatus='';
+function renderShelf(){
+  const q=norm($('#q').value), sort=$('#sort').value;
+  let list=state.books.filter(b=>!shelfStatus||b.status===shelfStatus);
+  if(q) list=list.filter(b=>norm([b.title,b.author,...(b.genres||[]),...(b.tropes||[]),...(b.styles||[]),b.notes].join(' ')).includes(q));
+  const by={recent:(a,b)=>(b.dateRead||b.addedAt||'').localeCompare(a.dateRead||a.addedAt||''),rating:(a,b)=>(b.rating||0)-(a.rating||0),ratingAsc:(a,b)=>(a.rating||9)-(b.rating||9),title:(a,b)=>a.title.localeCompare(b.title),author:(a,b)=>(a.author||'').localeCompare(b.author||'')};
+  list.sort(by[sort]);
+  const el=$('#shelf');
+  if(!state.books.length){el.innerHTML=`<div class="empty"><h2>Sua estante está vazia 📖</h2><p>Adicione os livros que você já leu e dê sua nota. Quanto mais livros avaliados, melhores as recomendações!</p><p><button class="btn" onclick="openBook()">+ Adicionar livro</button> <button class="btn ghost" onclick="openQuick()">⚡ Adição rápida (catálogo)</button></p></div>`;return;}
+  if(!list.length){el.innerHTML=`<div class="empty">Nenhum livro encontrado com esse filtro.</div>`;return;}
+  el.innerHTML=`<p class="note" style="margin:-6px 0 12px">${list.length} livro(s)</p><div class="grid">${list.map(b=>`
+    <div class="card" onclick="openBook('${b.id}')">${coverHTML(b)}
+      <div class="info"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author||'')}</div>
+      ${b.rating?starsHTML(b.rating,15):''} <div style="margin-top:5px"><span class="badge ${b.status}">${STATUS[b.status]}</span></div></div></div>`).join('')}</div>`;
+  hydrateCovers();
+}
+
+/* =================== MODAL LIVRO =================== */
+let editing=null, form={}, starCtl=null;
+function openBook(id, preset){
+  editing=id?state.books.find(b=>b.id===id):null;
+  form=JSON.parse(JSON.stringify(editing||Object.assign({title:'',author:'',year:'',status:'lido',rating:0,genres:[],tropes:[],styles:[],notes:'',cover:'',dateRead:new Date().toISOString().slice(0,10)},preset||{})));
+  $('#mTitle').textContent=editing?'Editar livro':'Adicionar livro';
+  $('#fTitle').value=form.title;$('#fAuthor').value=form.author||'';$('#fYear').value=form.year||'';
+  $('#fStatus').value=form.status;$('#fDate').value=form.dateRead||'';$('#fNotes').value=form.notes||'';$('#fCover').value=form.cover||'';
+  $('#fDelete').style.display=editing?'':'none';
+  starCtl=starWidget($('#fStars'),form.rating,v=>form.rating=v);
+  renderChips();renderFormCover();
+  $('#mBook').classList.add('open');setTimeout(()=>$('#fTitle').focus(),50);
+}
+function renderFormCover(){const url=$('#fCover').value.trim();$('#fCoverBox').innerHTML=url?`<img class="cover" style="border-radius:8px" src="${esc(url)}">`:`<div style="border-radius:8px;overflow:hidden">${placeholder($('#fTitle').value||'Título',$('#fAuthor').value)}</div>`;}
+function renderChips(){
+  [['genres','#cGenres'],['tropes','#cTropes'],['styles','#cStyles']].forEach(([k,sel])=>{
+    const all=[...new Set([...VOCAB[k],...(form[k]||[])])];
+    $(sel).innerHTML=all.map(t=>`<button class="chip ${form[k].includes(t)?'on':''}" data-k="${k}" data-t="${esc(t)}">${esc(t)}</button>`).join('')+`<button class="chip add" data-add="${k}">+ outro</button>`;
+  });
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chip[data-k]');if(c){const k=c.dataset.k,t=c.dataset.t;form[k]=form[k].includes(t)?form[k].filter(x=>x!==t):[...form[k],t];c.classList.toggle('on');}
+  const a=e.target.closest('.chip[data-add]');if(a){const t=prompt('Nova tag:');if(t&&t.trim()){const k=a.dataset.add;if(!form[k].includes(t.trim()))form[k].push(t.trim());renderChips();}}
+  if(e.target.matches('[data-close]')||e.target.classList.contains('modal-bg')) e.target.closest('.modal-bg').classList.remove('open');
+  if(!e.target.closest('#sugg')&&e.target.id!=='fTitle')$('#sugg').style.display='none';
+});
+$('#fCover').oninput=renderFormCover;$('#fAuthor').oninput=renderFormCover;
+function applyCatalog(c){ if(!c)return; form.genres=[...new Set([...form.genres,...c.genres])];form.tropes=[...new Set([...form.tropes,...c.tropes])];form.styles=[...new Set([...form.styles,...c.styles])];renderChips(); }
+const SUBJECT_MAP=[[/romantasy/,'Romantasia'],[/fantasy|magic/,'Fantasia'],[/romance|love stor/,'Romance'],[/science fiction|sci-fi/,'Ficção Científica'],[/dystopi/,'Distopia'],[/thriller|suspense/,'Thriller'],[/mystery|detective/,'Mistério'],[/horror/,'Terror'],[/gothic/,'Gótico'],[/historical fiction|history/,'Ficção Histórica'],[/young adult|juvenile/,'Young Adult'],[/lgbt|gay|lesbian|queer/,'LGBTQIA+'],[/classic/,'Clássico'],[/vampire/,'Paranormal'],[/brazil/,'Literatura Brasileira'],[/mytholog/,'Mitologia'],[/comic|graphic novel|manga/,'HQ/Mangá']];
+const SUBJECT_TROPES=[[/dragon/,'Dragões'],[/fair(y|ies)|fae/,'Fadas/Cortes feéricas'],[/witch/,'Bruxas'],[/vampire/,'Vampiros'],[/time travel/,'Viagem no tempo'],[/murder|detective/,'Investigação'],[/survival/,'Sobrevivência'],[/kings|queens|princes|royal/,'Realeza']];
+function applySubjects(subs){ const s=(subs||[]).join(' | ').toLowerCase();
+  SUBJECT_MAP.forEach(([r,g])=>{if(r.test(s)&&!form.genres.includes(g))form.genres.push(g);});
+  SUBJECT_TROPES.forEach(([r,g])=>{if(r.test(s)&&!form.tropes.includes(g))form.tropes.push(g);}); renderChips(); }
+let suggTimer=null, olResults=[];
+$('#fTitle').addEventListener('input',()=>{
+  renderFormCover(); const v=$('#fTitle').value.trim(); clearTimeout(suggTimer);
+  if(v.length<2){$('#sugg').style.display='none';return;}
+  const n=norm(v); const local=CATALOG.filter(c=>norm(c.title+c.author).includes(n)).slice(0,5);
+  olResults=[]; drawSugg(local,true);
+  suggTimer=setTimeout(async()=>{
+    try{const r=await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(v)}&limit=8&fields=title,author_name,first_publish_year,cover_i,subject`);
+      const j=await r.json(); if($('#fTitle').value.trim()!==v)return; olResults=j.docs||[]; drawSugg(local,false);
+    }catch(e){drawSugg(local,false,true);}
+  },450);
+});
+function drawSugg(local,loading,err){
+  const box=$('#sugg'); let h='';
+  h+=local.map((c,i)=>`<div class="it" data-loc="${i}">${coverCache[norm(c.title)]?`<img src="${coverCache[norm(c.title)]}">`:'<div class="mini"></div>'}<div><b>${esc(c.title)}</b><br><span class="note">${esc(c.author)} · ${c.year}</span><br><span class="src">✓ do catálogo — tags preenchidas automaticamente</span></div></div>`).join('');
+  h+=olResults.map((d,i)=>`<div class="it" data-ol="${i}">${d.cover_i?`<img src="https://covers.openlibrary.org/b/id/${d.cover_i}-S.jpg">`:'<div class="mini"></div>'}<div><b>${esc(d.title)}</b><br><span class="note">${esc((d.author_name||[]).join(', '))}${d.first_publish_year?' · '+d.first_publish_year:''}</span><br><span class="src">Open Library</span></div></div>`).join('');
+  if(loading)h+=`<div class="hint">Buscando na Open Library…</div>`;
+  if(err)h+=`<div class="hint">Sem conexão com a Open Library — preencha manualmente.</div>`;
+  if(!h){box.style.display='none';return;}
+  box.innerHTML=h;box.style.display='block';
+  box.querySelectorAll('[data-loc]').forEach(el=>el.onclick=()=>{const c=local[+el.dataset.loc];
+    $('#fTitle').value=c.title;$('#fAuthor').value=c.author;$('#fYear').value=c.year;if(coverCache[norm(c.title)])$('#fCover').value=coverCache[norm(c.title)];applyCatalog(c);renderFormCover();box.style.display='none';});
+  box.querySelectorAll('[data-ol]').forEach(el=>el.onclick=()=>{const d=olResults[+el.dataset.ol];
+    $('#fTitle').value=d.title;$('#fAuthor').value=(d.author_name||[])[0]||'';$('#fYear').value=d.first_publish_year||'';
+    if(d.cover_i)$('#fCover').value=`https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg`;
+    applyCatalog(findCatalog(d.title)); applySubjects(d.subject); renderFormCover(); box.style.display='none';});
+}
+$('#fSave').onclick=()=>{
+  const title=$('#fTitle').value.trim(); if(!title){toast('Coloque o título 🙂');return;}
+  Object.assign(form,{title,author:$('#fAuthor').value.trim(),year:$('#fYear').value,status:$('#fStatus').value,dateRead:$('#fDate').value,notes:$('#fNotes').value.trim(),cover:$('#fCover').value.trim()});
+  if(editing){Object.assign(editing,form);}
+  else{ if(onShelf(title)&&!confirm('Esse livro já está na estante. Adicionar de novo (releitura)?'))return; state.books.push(Object.assign(form,{id:uid(),addedAt:new Date().toISOString()})); }
+  save();$('#mBook').classList.remove('open');refresh();toast(editing?'Livro atualizado ✓':'Livro adicionado à estante ✓');
+};
+$('#fDelete').onclick=()=>{if(editing&&confirm(`Excluir "${editing.title}"?`)){state.books=state.books.filter(b=>b!==editing);save();$('#mBook').classList.remove('open');refresh();toast('Excluído');}};
+
+/* =================== ADIÇÃO RÁPIDA =================== */
+function openQuick(){$('#quickQ').value='';renderQuick();$('#mQuick').classList.add('open');}
+function renderQuick(){
+  const q=norm($('#quickQ').value);
+  const list=CATALOG.filter(c=>!q||norm(c.title+c.author+c.genres.join('')).includes(q));
+  $('#quickList').innerHTML=list.map((c,i)=>{const b=onShelf(c.title);return `<div class="quick-row ${b?'added':''}"><div class="q"><b>${esc(c.title)}</b><span>${esc(c.author)} · ${c.genres.join(', ')}</span></div><div data-q="${CATALOG.indexOf(c)}"></div></div>`;}).join('');
+  $$('#quickList [data-q]').forEach(el=>{const c=CATALOG[+el.dataset.q];const b=onShelf(c.title);
+    starWidget(el,b?b.rating:0,v=>{let bk=onShelf(c.title);
+      if(v===0){if(bk&&confirm(`Remover "${c.title}" da estante?`)){state.books=state.books.filter(x=>x!==bk);}else if(bk){bk.rating=0;}}
+      else if(bk){bk.rating=v;if(bk.status!=='abandonado')bk.status='lido';}
+      else state.books.push({id:uid(),title:c.title,author:c.author,year:c.year,status:'lido',rating:v,genres:[...c.genres],tropes:[...c.tropes],styles:[...c.styles],notes:'',cover:coverCache[norm(c.title)]||'',dateRead:'',addedAt:new Date().toISOString()});
+      save();el.parentElement.classList.toggle('added',!!onShelf(c.title));refresh(true);},22);});
+}
+$('#quickQ').oninput=renderQuick;
+
+/* =================== PERFIL DE GOSTO =================== */
+let CENTER=3;  // sua nota "neutra" = sua média pessoal
+function calcCenter(){const r=state.books.filter(b=>b.status==='lido'&&b.rating>0).map(b=>b.rating);CENTER=r.length>=3?Math.max(2.5,r.reduce((a,b)=>a+b,0)/r.length-0.15):3;}
+function weightOf(b){
+  if(b.status==='lido'&&b.rating>0) return (b.rating-CENTER)*1.5;  // acima da sua média puxa pra cima, abaixo puxa pra baixo
+  if(b.status==='abandonado') return b.rating>0?Math.min(b.rating-CENTER,-1):-1.5;
+  if(b.status==='quero') return 0.3;                              // interesse leve
+  if(b.status==='lendo'&&b.rating>0) return (b.rating-CENTER)*0.5;
+  return null;
+}
+function buildProfile(){
+  calcCenter();
+  const P={genres:{},tropes:{},styles:{},authors:{}};let rated=0;
+  for(const b of state.books){const w=weightOf(b);if(w===null)continue;if(b.status!=='quero')rated++;
+    const add=(cat,tag,label)=>{const o=P[cat][tag]||(P[cat][tag]={s:0,n:0,label:label||tag});o.s+=w;o.n++;};
+    (b.genres||[]).forEach(t=>add('genres',t));(b.tropes||[]).forEach(t=>add('tropes',t));(b.styles||[]).forEach(t=>add('styles',t));
+    if(b.author)add('authors',norm(b.author),b.author);}
+  P.rated=rated; return P;
+}
+const val=o=>o?o.s/Math.sqrt(o.n):0;
+const W={genres:1,tropes:1.3,styles:0.8,authors:2.2};
+function scoreBook(c,P,mode){
+  let total=0,reasons=[],n=0;
+  for(const cat of ['genres','tropes','styles']) for(const t of (c[cat]||[])){const o=P[cat][t];n++;if(!o)continue;let v=val(o)*W[cat];
+    if(mode==='new'&&cat==='genres'&&v>0)v*=0.25; total+=v; reasons.push({t,v,cat});}
+  const ao=P.authors[norm(c.author)]; if(ao){const v=val(ao)*W.authors;total+=v;reasons.push({t:'Autora: '+ao.label,v,cat:'authors'});}
+  if(mode==='new'){const novel=(c.genres||[]).filter(g=>!P.genres[g]).length;total+=novel*0.8;if(novel)reasons.push({t:'Gênero novo pra você',v:.5,cat:'novo'});}
+  const s=total/Math.sqrt(Math.max(n,1)); const pct=Math.round(50+49*Math.tanh(s/7));
+  reasons.sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
+  return {score:s,pct,pos:reasons.filter(r=>r.v>0.15).slice(0,5),neg:reasons.filter(r=>r.v<-0.15).slice(0,3)};
+}
+
+/* =================== RECOMENDAÇÕES =================== */
+let recMode='best';
+function renderRecs(){
+  const P=buildProfile();
+  const gsel=$('#recGenre');if(!gsel.options.length){gsel.innerHTML='<option value="">Todos</option>'+[...new Set(CATALOG.flatMap(c=>c.genres))].sort().map(g=>`<option>${esc(g)}</option>`).join('');}
+  $('#dismissInfo').innerHTML=state.dismissed.length?`${state.dismissed.length} livro(s) dispensado(s). <a href="#" onclick="state.dismissed=[];save();renderRecs();return false">Restaurar</a>`:'';
+  const tbr=state.books.filter(b=>b.status==='quero');
+  if(P.rated<1){ $('#recs').innerHTML=`<div class="empty"><h2>Preciso te conhecer primeiro ✨</h2><p>Avalie pelo menos 3 livros (com nota) para eu entender seu gosto.</p><button class="btn" onclick="openQuick()">⚡ Avaliar livros conhecidos</button></div>`; $('#tbrBox').innerHTML=''; return; }
+  // TBR rankeado
+  if(tbr.length>1){const r=tbr.map(b=>({b,...scoreBook(b,P,'best')})).sort((a,b)=>b.score-a.score).slice(0,6);
+    $('#tbrBox').innerHTML=`<div class="panel"><h3>📌 Da sua lista “Quero ler”, comece por:</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${r.map(x=>`<div class="card" onclick="openBook('${x.b.id}')">${coverHTML(x.b)}<div class="info"><div class="t">${esc(x.b.title)}</div><div class="a">${x.pct}% compatível</div></div></div>`).join('')}</div></div>`;
+  } else $('#tbrBox').innerHTML='';
+  const g=gsel.value, same=$('#recSameAuthor').checked, noSpicy=$('#recSpicyOff').checked;
+  const readAuthors=new Set(state.books.map(b=>norm(b.author)));
+  let cands=CATALOG.filter(c=>!onShelf(c.title)&&!state.dismissed.includes(norm(c.title))&&(!g||c.genres.includes(g))&&(same||!readAuthors.has(norm(c.author)))&&(!noSpicy||!c.styles.includes('Spicy 🌶️')));
+  const ranked=cands.map(c=>({c,...scoreBook(c,P,recMode)})).sort((a,b)=>b.score-a.score).slice(0,15);
+  if(!ranked.length){$('#recs').innerHTML=`<div class="empty">Nada no catálogo com esses filtros. Experimente o botão “🤖 Gerar pedido para a IA” para recomendações sem limite de catálogo.</div>`;return;}
+  $('#recs').innerHTML=ranked.map(x=>{const i=CATALOG.indexOf(x.c);return `<div class="rec"><div class="cvw">${coverHTML(x.c)}</div><div class="body">
+    <div class="top"><div><h3 style="font-size:18px">${esc(x.c.title)}</h3><div class="note">${esc(x.c.author)} · ${x.c.year} · ${x.c.genres.join(', ')}</div></div><div class="match">${x.pct}%<small>match</small></div></div>
+    <div class="desc">${esc(x.c.desc)}</div>
+    <div class="why">${x.pos.map(r=>`<span>♥ ${esc(r.t)}</span>`).join('')}${x.neg.map(r=>`<span class="neg">⚠ ${esc(r.t)}</span>`).join('')}</div>
+    <div class="acts"><button class="btn small" onclick="recAdd(${i},'quero')">📌 Quero ler</button><button class="btn small ghost" onclick="recAdd(${i},'lido')">✓ Já li (avaliar)</button><button class="btn small ghost" onclick="recDismiss(${i})">✕ Não me interessa</button></div>
+  </div></div>`;}).join('');
+  hydrateCovers();
+}
+function recAdd(i,status){const c=CATALOG[i];const preset={title:c.title,author:c.author,year:c.year,status,genres:[...c.genres],tropes:[...c.tropes],styles:[...c.styles],cover:coverCache[norm(c.title)]||''};
+  if(status==='quero'){state.books.push(Object.assign(preset,{id:uid(),rating:0,notes:'',dateRead:'',addedAt:new Date().toISOString()}));save();refresh();toast('Adicionado ao “Quero ler” 📌');}
+  else openBook(null,preset);}
+function recDismiss(i){state.dismissed.push(norm(CATALOG[i].title));save();renderRecs();toast('Ok, não vou mais sugerir esse');}
+$('#recGenre').onchange=renderRecs;$('#recSameAuthor').onchange=renderRecs;$('#recSpicyOff').onchange=renderRecs;
+$$('#recMode button').forEach(b=>b.onclick=()=>{$$('#recMode button').forEach(x=>x.classList.remove('active'));b.classList.add('active');recMode=b.dataset.m;renderRecs();});
+
+/* =================== MEU GOSTO =================== */
+function renderTaste(){
+  const P=buildProfile(), read=state.books.filter(b=>b.status==='lido'), rated=read.filter(b=>b.rating>0);
+  const avg=rated.length?(rated.reduce((s,b)=>s+b.rating,0)/rated.length):0;
+  const year=new Date().getFullYear(), thisYear=read.filter(b=>(b.dateRead||'').startsWith(year)).length;
+  if(!state.books.length){$('#taste').innerHTML=`<div class="empty"><h2>Sem dados ainda</h2><p>Adicione livros para ver seu perfil de leitora.</p></div>`;return;}
+  const bars=(cat,max=8)=>{const arr=Object.values(P[cat]).map(o=>({l:o.label,v:val(o),n:o.n})).filter(x=>Math.abs(x.v)>0.05).sort((a,b)=>b.v-a.v);
+    if(!arr.length)return '<p class="note">Avalie mais livros com tags.</p>';
+    const top=arr.filter(x=>x.v>0).slice(0,max), bot=arr.filter(x=>x.v<0).slice(-4).reverse(); const m=Math.max(...arr.map(x=>Math.abs(x.v)));
+    const row=x=>`<div class="bar"><span class="lbl" title="${esc(x.l)}">${esc(x.l)}</span><span class="trk"><span class="fill" style="left:0;width:${Math.abs(x.v)/m*100}%;background:${x.v>0?'var(--plum2)':'var(--red)'}"></span></span><span class="v">${x.n}📕</span></div>`;
+    return top.map(row).join('')+(bot.length?`<p class="note" style="margin:10px 0 2px">Não curte muito:</p>`+bot.map(row).join(''):'');};
+  const dist=[1,2,3,4,5].map(s=>rated.filter(b=>Math.ceil(b.rating)===s).length), dm=Math.max(1,...dist);
+  const favs=rated.filter(b=>b.rating>=4.5).slice(0,12);
+  $('#taste').innerHTML=`
+    <div class="stats">
+      <div class="stat"><b>${read.length}</b><span>livros lidos</span></div>
+      <div class="stat"><b>${thisYear}</b><span>lidos em ${year}</span></div>
+      <div class="stat"><b>${avg?avg.toFixed(1):'–'}</b><span>nota média</span></div>
+      <div class="stat"><b>${state.books.filter(b=>b.status==='quero').length}</b><span>na lista “quero ler”</span></div>
+      <div class="stat"><b>${state.books.filter(b=>b.status==='abandonado').length}</b><span>abandonados</span></div>
+    </div>
+    <div class="cols">
+      <div class="panel"><h3>📚 Gêneros favoritos</h3>${bars('genres')}</div>
+      <div class="panel"><h3>💘 Tropes que você ama</h3>${bars('tropes')}</div>
+      <div class="panel"><h3>✍️ Forma de escrita / vibe</h3>${bars('styles')}</div>
+      <div class="panel"><h3>👩‍💼 Autoras favoritas</h3>${bars('authors',8)}</div>
+      <div class="panel"><h3>⭐ Distribuição das notas</h3>${dist.map((d,i)=>`<div class="bar"><span class="lbl" style="width:60px">${'★'.repeat(i+1)}</span><span class="trk"><span class="fill" style="width:${d/dm*100}%;background:var(--gold)"></span></span><span class="v">${d}</span></div>`).join('')}</div>
+      <div class="panel"><h3>🏆 Favoritos (4,5★+)</h3>${favs.length?favs.map(b=>`<div style="margin:4px 0;font-size:13.5px">${starsHTML(b.rating,12)} <b>${esc(b.title)}</b> <span class="note">— ${esc(b.author)}</span></div>`).join(''):'<p class="note">Nenhum ainda.</p>'}</div>
+    </div>`;
+}
+
+/* =================== PROMPT PARA IA =================== */
+function buildPrompt(){
+  const P=buildProfile(); const top=(cat,n)=>Object.values(P[cat]).map(o=>({l:o.label,v:val(o)})).sort((a,b)=>b.v-a.v);
+  const fmt=(cat)=>{const a=top(cat);return `  Ama: ${a.filter(x=>x.v>0).slice(0,8).map(x=>x.l).join(', ')||'-'}\n  Não curte: ${a.filter(x=>x.v<0).slice(-5).map(x=>x.l).join(', ')||'-'}`;};
+  const line=b=>`- "${b.title}" — ${b.author||'?'}${b.rating?` | nota ${b.rating}/5`:''}${(b.tropes||[]).length?` | tropes: ${b.tropes.join(', ')}`:''}${b.notes?`\n    minha opinião: ${b.notes.replace(/\n/g,' ')}`:''}`;
+  const sec=(s,t)=>{const l=state.books.filter(b=>b.status===s).sort((a,b)=>(b.rating||0)-(a.rating||0));return l.length?`\n${t}:\n${l.map(line).join('\n')}\n`:'';};
+  return `Quero recomendações das minhas próximas leituras. Analise meu histórico abaixo (notas de 1 a 5 e minhas opiniões) e me recomende 10 livros que eu ainda NÃO li, explicando para cada um por que combina comigo (gênero, tropes, autora, forma de escrita, tipo de história). Inclua 2 apostas fora da minha bolha. Prefira livros disponíveis em português.
+
+MEU PERFIL (calculado pelas notas):
+Gêneros:
+${fmt('genres')}
+Tropes:
+${fmt('tropes')}
+Escrita/vibe:
+${fmt('styles')}
+Autoras favoritas: ${top('authors').filter(x=>x.v>0).slice(0,6).map(x=>x.l).join(', ')||'-'}
+${sec('lido','LIVROS QUE LI')}${sec('abandonado','LIVROS QUE ABANDONEI')}${sec('lendo','LENDO AGORA')}${sec('quero','JÁ ESTÃO NA MINHA LISTA (não recomende estes)')}`;
+}
+$('#btnPrompt').onclick=()=>{$('#promptText').value=buildPrompt();$('#mPrompt').classList.add('open');};
+$('#btnCopyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText($('#promptText').value);}catch(e){$('#promptText').select();document.execCommand('copy');}toast('Copiado! Cole no chat 🤖');};
+
+/* =================== BACKUP =================== */
+$('#btnMenu').onclick=()=>$('#mMenu').classList.add('open');
+$('#btnExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=`minha-estante-${new Date().toISOString().slice(0,10)}.json`;a.click();};
+$('#btnImport').onclick=()=>$('#fileImport').click();
+$('#fileImport').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.books))throw 0;
+  if(confirm(`Importar ${d.books.length} livros? (OK = substituir tudo · Cancelar = juntar com os atuais)`))state=Object.assign({books:[],dismissed:[]},d);
+  else{d.books.forEach(b=>{if(!state.books.some(x=>x.id===b.id))state.books.push(b);});}
+  save();refresh();$('#mMenu').classList.remove('open');toast('Importado ✓');}catch(err){alert('Arquivo inválido.');}};r.readAsText(f);e.target.value='';};
+$('#btnWipe').onclick=()=>{if(confirm('Apagar TODOS os livros? Não dá pra desfazer.')){state={books:[],dismissed:[]};save();refresh();$('#mMenu').classList.remove('open');}};
+
+/* =================== NAVEGAÇÃO =================== */
+let view='shelf';
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');view=b.dataset.view;$$('.view').forEach(v=>v.classList.remove('active'));$('#view-'+view).classList.add('active');refresh();});
+$$('#statusSeg button').forEach(b=>b.onclick=()=>{$$('#statusSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');shelfStatus=b.dataset.s;renderShelf();});
+$('#q').oninput=renderShelf;$('#sort').onchange=renderShelf;
+$('#btnAdd').onclick=()=>openBook();$('#btnQuick').onclick=openQuick;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal-bg.open').forEach(m=>m.classList.remove('open'));});
+function refresh(){ if(view==='shelf')renderShelf(); if(view==='recs')renderRecs(); if(view==='taste')renderTaste(); }
+/* =================== IMPORTAÇÃO DO SKOOB =================== */
+function seedBooks(){
+  if(typeof SEED_RAW==='undefined')return 0; const ST={S:'lido',L:'lendo',Q:'quero',A:'abandonado'}; let n=0;
+  SEED_RAW.forEach(([title,author,s,rating,g,t,st])=>{ if(onShelf(title))return; const c=findCatalog(title); const sp=x=>x?x.split('|'):[];
+    state.books.push({id:uid(),title,author:author||(c&&c.author)||'',year:c?c.year:'',status:ST[s],rating:rating||0,
+      genres:g?sp(g):(c?[...c.genres]:[]),tropes:t?sp(t):(c?[...c.tropes]:[]),styles:st?sp(st):(c?[...c.styles]:[]),
+      notes:'',cover:'',dateRead:'',addedAt:new Date(Date.now()-n*1000).toISOString()}); n++; });
+  save(); return n;
+}
+if(!state.books.length && !localStorage.getItem('minhaEstante.seeded')){ const n=seedBooks(); localStorage.setItem('minhaEstante.seeded','1'); if(n)setTimeout(()=>toast(`${n} livros importados do seu Skoob 📚`),400); }
+const sb=document.createElement('button');sb.className='btn ghost';sb.textContent='📥 Reimportar livros do Skoob';
+sb.onclick=()=>{const n=seedBooks();refresh();toast(n?`${n} livro(s) adicionados`:'Todos já estão na estante');};
+$('#btnImport').after(sb);
+refresh();
+</script>
+</body>
+</html>
