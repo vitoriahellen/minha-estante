@@ -2,8 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>📚 Minha Estante — diário de leituras & recomendações</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Minha Estante</title>
+<meta name="description" content="Diário de leituras e recomendações de livros">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6b2d5c">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estante">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -223,6 +232,17 @@ nav button:not(.active):hover{background:rgba(255,255,255,.16);color:#fff}
   .sheet-grip{display:block;width:40px;height:5px;border-radius:9px;background:#d9cbbd;margin:4px auto 10px}
 }
 @media(prefers-reduced-motion:reduce){.sheet-bg .sheet{animation:none}}
+
+/* nuvem */
+#btnMenu{position:relative}
+.cloud-dot{position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;border:2px solid #fff;display:none}
+.cloud-dot.ok{display:block;background:#3f9d63}.cloud-dot.pending{display:block;background:var(--gold)}.cloud-dot.err{display:block;background:var(--red)}
+.cloud-state{margin:4px 0 14px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;background:#f1ebe3;color:var(--muted)}
+.cloud-state.ok{background:#e3f2e8;color:var(--green)}.cloud-state.pending{background:#fdf0d5;color:#8a5a00}.cloud-state.err{background:#f8e1e3;color:var(--red)}
+#fToken{font-size:16px}
+/* app instalado */
+header{padding-top:env(safe-area-inset-top)}
+@media (display-mode: standalone){ body{overscroll-behavior-y:none} }
 </style>
 </head>
 <body>
@@ -236,7 +256,7 @@ nav button:not(.active):hover{background:rgba(255,255,255,.16);color:#fff}
     </nav>
     <button class="btn light" id="btnAdd" aria-label="Adicionar livro"><span class="ico">+</span><span class="lbl"> Adicionar livro</span></button>
     <button class="btn light" id="btnQuick" title="Marque rapidamente livros conhecidos" aria-label="Adição rápida"><span class="ico">⚡</span><span class="lbl"> Adição rápida</span></button>
-    <button class="btn light" id="btnMenu" title="Mais opções" aria-label="Mais opções"><span class="ico">⋯</span></button>
+    <button class="btn light" id="btnMenu" title="Mais opções" aria-label="Mais opções"><span class="ico">⋯</span><i class="cloud-dot off" id="cloudDot"></i></button>
   </div>
 </header>
 
@@ -351,10 +371,31 @@ nav button:not(.active):hover{background:rgba(255,255,255,.16);color:#fff}
 </div>
 
 <!-- MODAL MENU / PROMPT -->
+<div class="modal-bg sheet-bg" id="mCloud">
+  <div class="modal sheet">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h2>Salvar no GitHub</h2><button class="sheet-x" data-close aria-label="Fechar">×</button></div>
+    <p class="cloud-state off" id="cloudState"></p>
+    <div id="cloudForm">
+      <p class="note" style="font-size:14px">Com o GitHub conectado, cada livro que você adiciona, edita ou avalia é salvo no arquivo <b>estante.json</b> do repositório. Todos os seus aparelhos ficam iguais e a verificação diária enxerga tudo.</p>
+      <div class="field"><label for="fToken">Token do GitHub</label><input id="fToken" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+      <p class="note">Crie em github.com/settings/personal-access-tokens: só o repositório minha-estante, permissão <b>Contents: Read and write</b>. O token fica guardado só neste aparelho.</p>
+      <div class="modal-actions"><button class="btn" id="btnCloudConnect">Conectar</button></div>
+    </div>
+    <div id="cloudOn" hidden>
+      <div class="modal-actions" style="justify-content:flex-start"><button class="btn" id="btnCloudNow">Sincronizar agora</button><button class="btn ghost" id="btnCloudOff">Desconectar este aparelho</button></div>
+    </div>
+  </div>
+</div>
 <div class="modal-bg sheet-bg" id="mMenu">
   <div class="modal sheet" role="menu" aria-label="Mais opções">
     <div class="sheet-grip"></div>
     <div class="sheet-head"><h2>Mais opções</h2><button class="sheet-x" data-close aria-label="Fechar">×</button></div>
+    <p class="sheet-label">Sincronização</p>
+    <div class="mlist">
+      <button class="mi" id="btnCloud" role="menuitem"><span class="mi-ic">☁️</span><span class="mi-tx"><b>Salvar no GitHub</b><small id="cloudInfo">Desligado: os livros ficam só neste aparelho</small></span></button>
+      <button class="mi" id="btnInstall" role="menuitem" hidden><span class="mi-ic">📲</span><span class="mi-tx"><b>Instalar o app</b><small id="installInfo">Coloca a Minha Estante na tela inicial</small></span></button>
+    </div>
     <p class="sheet-label">Backup</p>
     <div class="mlist">
       <button class="mi" id="btnExport" role="menuitem"><span class="mi-ic">⬇️</span><span class="mi-tx"><b>Exportar backup</b><small>Baixa um arquivo .json com todos os seus livros</small></span></button>
@@ -365,7 +406,7 @@ nav button:not(.active):hover{background:rgba(255,255,255,.16);color:#fff}
     <div class="mlist">
       <button class="mi" id="btnReseed" role="menuitem"><span class="mi-ic">📥</span><span class="mi-tx"><b>Sincronizar com o Skoob</b><small>Traz livros e notas novas da sua estante do Skoob</small></span></button>
     </div>
-    <p class="note sheet-foot">Seus livros ficam salvos neste navegador. Exporte de vez em quando para não perder nada.</p>
+    <p class="note sheet-foot">Sem o GitHub conectado, os livros ficam só neste navegador. Exporte um backup de vez em quando.</p>
     <div class="mlist danger">
       <button class="mi" id="btnWipe" role="menuitem"><span class="mi-ic">🗑️</span><span class="mi-tx"><b>Apagar tudo</b><small>Remove todos os livros deste navegador</small></span></button>
     </div>
@@ -528,7 +569,8 @@ let _savedCovers = {}; try { _savedCovers = JSON.parse(localStorage.getItem(COVE
 let coverCache = Object.assign({}, PRESET_COVERS);
 for (const [k, v] of Object.entries(_savedCovers)) if (v && !PRESET_COVERS[k]) coverCache[k] = v; // capas revisadas no código têm prioridade
 function load(){ try{ return Object.assign({books:[],dismissed:[]}, JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return {books:[],dismissed:[]}; } }
-function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function save(){ state.updatedAt=new Date().toISOString(); try{localStorage.setItem(KEY, JSON.stringify(state));}catch(e){} schedulePush(); }
+function saveLocal(){ try{localStorage.setItem(KEY, JSON.stringify(state));}catch(e){} }
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
@@ -811,6 +853,78 @@ if(innerWidth<=820){const f=$('#recFilters');if(f)f.open=false;}
 $('#btnAdd').onclick=()=>openBook();$('#btnQuick').onclick=openQuick;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$$('.modal-bg.open').forEach(m=>m.classList.remove('open'));});
 function refresh(){ if(view==='shelf')renderShelf(); if(view==='recs')renderRecs(); if(view==='taste')renderTaste(); }
+/* =================== NUVEM: estante.json no GitHub =================== */
+const GH={owner:'vitoriahellen',repo:'minha-estante',path:'estante.json',branch:'main'};
+const TOKKEY='minhaEstante.ghToken', METAKEY='minhaEstante.cloud';
+let cloud={sha:null,last:null,status:'off',err:''}; try{Object.assign(cloud,JSON.parse(localStorage.getItem(METAKEY)||'{}'));}catch(e){}
+function ghToken(){ try{return localStorage.getItem(TOKKEY)||'';}catch(e){return '';} }
+const b64e=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(x);};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+function ghFetch(method,body,tok){ return fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`+(method==='GET'?`?ref=${GH.branch}&t=${Date.now()}`:''),
+  {method,cache:'no-store',headers:{Authorization:'Bearer '+(tok||ghToken()),Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined}); }
+function docOf(){ return {app:'minha-estante',version:1,updatedAt:state.updatedAt||new Date().toISOString(),books:state.books,dismissed:state.dismissed||[],skoobSnap:state.skoobSnap||{}}; }
+function setCloud(st,err){ cloud.status=st; if(err!==undefined)cloud.err=err; try{localStorage.setItem(METAKEY,JSON.stringify({sha:cloud.sha,last:cloud.last}));}catch(e){} renderCloud(); }
+function renderCloud(){
+  const on=!!ghToken(), hm=cloud.last?new Date(cloud.last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  const txt=!on?'Desligado: os livros ficam só neste aparelho':cloud.status==='pending'?'Salvando…':cloud.status==='err'?'Erro ao salvar: '+cloud.err:hm?'Tudo salvo no GitHub · '+hm:'Conectado ao GitHub';
+  const i=document.getElementById('cloudInfo'); if(i)i.textContent=txt;
+  const st=document.getElementById('cloudState'); if(st){st.textContent=txt;st.className='cloud-state '+(on?cloud.status:'off');}
+  const d=document.getElementById('cloudDot'); if(d)d.className='cloud-dot '+(on?cloud.status:'off');
+  const f=document.getElementById('cloudForm'), c=document.getElementById('cloudOn'); if(f&&c){f.hidden=on;c.hidden=!on;}
+}
+async function cloudPull(){
+  if(ghToken()){ const r=await ghFetch('GET'); if(r.status===404){cloud.sha=null;return null;}
+    if(r.status===401||r.status===403)throw new Error('token inválido ou sem permissão'); if(!r.ok)throw new Error('GitHub '+r.status);
+    const j=await r.json(); cloud.sha=j.sha; return JSON.parse(b64d(j.content)); }
+  const r=await fetch('estante.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok)return null; return r.json();
+}
+function applyRemote(d){ state.books=d.books||[]; state.dismissed=d.dismissed||[]; if(d.skoobSnap)state.skoobSnap=d.skoobSnap; state.updatedAt=d.updatedAt; saveLocal(); if(typeof refresh==='function')refresh(); }
+let pushTimer=null,pushing=false,pushAgain=false;
+function schedulePush(){ if(!ghToken())return; cloud.status='pending'; renderCloud(); clearTimeout(pushTimer); pushTimer=setTimeout(cloudPush,1200); }
+async function cloudPush(){
+  if(!ghToken())return; if(pushing){pushAgain=true;return;} pushing=true;
+  try{
+    for(let tentativa=0;tentativa<3;tentativa++){
+      const body={message:'Estante atualizada pelo app',content:b64e(JSON.stringify(docOf(),null,1)),branch:GH.branch}; if(cloud.sha)body.sha=cloud.sha;
+      const r=await ghFetch('PUT',body);
+      if(r.ok){ const j=await r.json(); cloud.sha=j.content.sha; cloud.last=new Date().toISOString(); setCloud('ok',''); break; }
+      if(r.status===409||r.status===422){ const remote=await cloudPull(); // outro aparelho salvou antes
+        if(remote&&(remote.updatedAt||'')>(state.updatedAt||'')){ applyRemote(remote); cloud.last=new Date().toISOString(); setCloud('ok',''); break; } continue; }
+      if(r.status===401||r.status===403)throw new Error('token inválido ou sem permissão');
+      throw new Error('GitHub '+r.status);
+    }
+  }catch(e){ setCloud('err',String(e.message||e)); }
+  pushing=false; if(pushAgain){pushAgain=false;cloudPush();}
+}
+async function cloudSync(){ // ao abrir: traz a versão mais nova; se a daqui for mais nova, envia
+  let remote=null;
+  try{ remote=await Promise.race([cloudPull(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('sem resposta')),6000))]); }
+  catch(e){ if(ghToken())setCloud('err',String(e.message||e)); return; }
+  if(remote&&Array.isArray(remote.books)){
+    if(!state.updatedAt||(remote.updatedAt||'')>state.updatedAt){ applyRemote(remote); if(ghToken()){cloud.last=new Date().toISOString();setCloud('ok','');} }
+    else if((remote.updatedAt||'')<state.updatedAt) schedulePush(); else if(ghToken()){ if(!cloud.last)cloud.last=new Date().toISOString(); setCloud('ok',''); }
+  } else if(ghToken()&&state.books.length) schedulePush();
+}
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&!pushing&&cloud.status!=='pending')cloudSync(); });
+async function cloudConnect(tok){
+  tok=(tok||'').trim(); if(!tok){toast('Cole o token do GitHub');return;}
+  $('#cloudState').textContent='Verificando…';
+  try{ const r=await fetch(`https://api.github.com/repos/${GH.owner}/${GH.repo}`,{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'}});
+    if(!r.ok)throw new Error(r.status===404||r.status===401?'token não tem acesso ao repositório':'GitHub '+r.status);
+    const j=await r.json(); if(j.permissions&&!j.permissions.push)throw new Error('o token só pode ler; precisa de Contents: Read and write');
+  }catch(e){ $('#cloudState').textContent='Não conectou: '+(e.message||e); $('#cloudState').className='cloud-state err'; return; }
+  try{localStorage.setItem(TOKKEY,tok);}catch(e){} $('#fToken').value=''; cloud.sha=null; renderCloud();
+  let remote=null; try{ remote=await cloudPull(); }catch(e){ setCloud('err',String(e.message||e)); return; }
+  if(remote&&Array.isArray(remote.books)){
+    const quando=remote.updatedAt?new Date(remote.updatedAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'?';
+    const usarRemoto=confirm(`Já existe uma estante salva no GitHub: ${remote.books.length} livros, atualizada em ${quando}.\n\nOK = usar a do GitHub neste aparelho (recomendado)\nCancelar = substituir a do GitHub pela deste aparelho (${state.books.length} livros)`);
+    if(usarRemoto){ applyRemote(remote); cloud.last=new Date().toISOString(); setCloud('ok',''); }
+    else { state.updatedAt=new Date().toISOString(); saveLocal(); await cloudPush(); }
+  } else await cloudPush();
+  toast('Conectado ao GitHub ☁️');
+}
+function cloudDisconnect(){ try{localStorage.removeItem(TOKKEY);}catch(e){} cloud.status='off'; renderCloud(); toast('Desconectado: os livros ficam só neste aparelho'); }
+
 /* =================== IMPORTAÇÃO DO SKOOB =================== */
 // Sincroniza com o seed.js (seus livros do Skoob, atualizado pela verificação diária).
 // Livro novo no Skoob entra; nota/status que mudaram no Skoob são atualizados;
@@ -819,7 +933,9 @@ const SNAPKEY='minhaEstante.skoobSnap';
 function seedBooks(force){
   if(typeof SEED_RAW==='undefined')return {add:0,upd:0}; const ST={S:'lido',L:'lendo',Q:'quero',A:'abandonado'}; let add=0,upd=0;
   let snap={}; try{snap=JSON.parse(localStorage.getItem(SNAPKEY)||'{}');}catch(e){}
-  const first=!localStorage.getItem(SNAPKEY), legacy=!!localStorage.getItem('minhaEstante.seeded');
+  if(state.skoobSnap&&Object.keys(state.skoobSnap).length)snap=Object.assign({},state.skoobSnap);
+  const before=JSON.stringify(snap);
+  const first=!Object.keys(snap).length, legacy=!!localStorage.getItem('minhaEstante.seeded')||state.books.length>0;
   const sp=x=>x?x.split('|'):[];
   SEED_RAW.forEach(([title,author,s,rating,g,t,st])=>{ const k=norm(title), cur=[ST[s],rating||0], prev=snap[k], b=onShelf(title);
     if(b){ if(prev&&(prev[0]!==cur[0]||prev[1]!==cur[1])){ if(prev[0]!==cur[0])b.status=cur[0]; if(prev[1]!==cur[1])b.rating=cur[1];
@@ -829,12 +945,30 @@ function seedBooks(force){
         genres:g?sp(g):(c?[...c.genres]:[]),tropes:t?sp(t):(c?[...c.tropes]:[]),styles:st?sp(st):(c?[...c.styles]:[]),
         notes:'',cover:'',dateRead:'',addedAt:new Date(Date.now()-add*1000).toISOString()}); add++; }
     snap[k]=cur; });
-  try{localStorage.setItem(SNAPKEY,JSON.stringify(snap));}catch(e){}
-  if(add||upd)save(); return {add,upd};
+  state.skoobSnap=snap; try{localStorage.setItem(SNAPKEY,JSON.stringify(snap));}catch(e){}
+  if(add||upd||JSON.stringify(snap)!==before)save(); return {add,upd};
 }
-{ const r=seedBooks(false); localStorage.setItem('minhaEstante.seeded','1');
+(async()=>{ await cloudSync();
+  const r=seedBooks(false); localStorage.setItem('minhaEstante.seeded','1'); refresh();
   const msg=[r.add?`${r.add} livro(s) novo(s)`:'',r.upd?`${r.upd} atualizado(s)`:''].filter(Boolean).join(' e ');
-  if(msg)setTimeout(()=>toast(`Skoob: ${msg} 📚`),400); }
+  if(msg)setTimeout(()=>toast(`Skoob: ${msg} 📚`),400); })();
+$('#btnCloud').onclick=()=>{$('#mMenu').classList.remove('open');$('#mCloud').classList.add('open');renderCloud();};
+$('#btnCloudConnect').onclick=()=>cloudConnect($('#fToken').value);
+$('#btnCloudOff').onclick=cloudDisconnect;
+$('#btnCloudNow').onclick=()=>{cloudSync().then(()=>cloudPush());};
+renderCloud();
+/* =================== APP INSTALÁVEL (PWA) =================== */
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let installEvt=null;
+const instalado=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ehIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function renderInstall(){ const b=$('#btnInstall'); if(!b)return; b.hidden=instalado()||(!installEvt&&!ehIOS);
+  if(ehIOS&&!installEvt)$('#installInfo').textContent='No iPhone: Compartilhar → Adicionar à Tela de Início'; }
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall();});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstall();toast('App instalado 📲');});
+$('#btnInstall').onclick=async()=>{ if(installEvt){$('#mMenu').classList.remove('open');installEvt.prompt();await installEvt.userChoice;installEvt=null;renderInstall();}
+  else toast('Toque em Compartilhar (□↑) e depois em “Adicionar à Tela de Início”'); };
+renderInstall();
 const sb=$('#btnReseed');
 sb.onclick=()=>{const r=seedBooks(true);refresh();toast(r.add||r.upd?`${r.add} adicionado(s), ${r.upd} atualizado(s)`:'Tudo em dia com o Skoob');};
 refresh();

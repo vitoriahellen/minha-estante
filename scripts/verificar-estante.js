@@ -11,6 +11,14 @@ const ROOT = path.join(__dirname, '..'), SEED = path.join(ROOT, 'seed.js'), HTML
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 const lerSeed = () => { const c = {}; vm.runInNewContext(fs.readFileSync(SEED, 'utf8').replace('const SEED_RAW', 'SEED_RAW'), c); return c.SEED_RAW; };
 const html = () => fs.readFileSync(HTML, 'utf8');
+// Acervo: o estante.json (gravado pelo app) é a fonte mais completa; sem ele, usa o seed.js (Skoob).
+function lerAcervo() {
+  const EST = path.join(ROOT, 'estante.json');
+  if (!fs.existsSync(EST)) return { fonte: 'seed.js', rows: lerSeed() };
+  const ST = { lido: 'S', lendo: 'L', quero: 'Q', abandonado: 'A' }, j = x => (x || []).join('|');
+  const d = JSON.parse(fs.readFileSync(EST, 'utf8'));
+  return { fonte: 'estante.json', atualizado: d.updatedAt, rows: d.books.map(b => [b.title, b.author || '', ST[b.status] || 'Q', b.rating || 0, j(b.genres), j(b.tropes), j(b.styles)]) };
+}
 function lerCatalogo() {
   const h = html(), a = h.indexOf('const RAW = ['), b = h.indexOf('\n];', a);
   return { a, b, rows: vm.runInNewContext(h.slice(a + 12, b + 3).replace(/;$/, '')) };
@@ -19,11 +27,13 @@ const VOCAB = (() => { const h = html(), a = h.indexOf('const VOCAB = {'); retur
 
 const cmd = process.argv[2];
 if (cmd === 'perfil') {
-  const seed = lerSeed(), cat = lerCatalogo().rows, lidos = seed.filter(r => r[2] === 'S' && r[3] > 0);
+  const ac = lerAcervo(), seed = ac.rows, cat = lerCatalogo().rows, lidos = seed.filter(r => r[2] === 'S' && r[3] > 0);
   const conta = (lista, i) => { const m = {}; lista.forEach(r => String(r[i] || '').split('|').filter(Boolean).forEach(x => m[x] = (m[x] || 0) + 1)); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
   const altos = lidos.filter(r => r[3] >= 4.5), baixos = lidos.filter(r => r[3] <= 3);
   const naEstante = new Set(seed.map(r => norm(r[0])));
   console.log(JSON.stringify({
+    fonte: ac.fonte, atualizado_no_app: ac.atualizado || null,
+    skoob_seed: lerSeed().map(r => ({ titulo: r[0], status: r[2], nota: r[3] })),
     acervo: seed.map(r => ({ titulo: r[0], autora: r[1], status: r[2], nota: r[3] })),
     perfil: {
       lidos: lidos.length, media: +(lidos.reduce((s, r) => s + r[3], 0) / (lidos.length || 1)).toFixed(2),
