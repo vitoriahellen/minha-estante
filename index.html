@@ -179,6 +179,50 @@ header .btn.light{display:inline-flex;align-items:center;gap:2px;box-shadow:0 2p
   #tbrBox .panel{padding:14px}
   #tbrBox h3{font-size:17px}
 }
+
+/* ================= Menus ================= */
+nav{background:rgba(255,255,255,.12);padding:4px;border-radius:999px;flex:none;gap:2px}
+nav button{display:inline-flex;align-items:center;gap:7px;color:#f6e3ee;padding:8px 15px}
+nav button svg{width:18px;height:18px;flex:none}
+nav button.active{background:#fff;color:var(--plum);box-shadow:0 2px 8px rgba(40,10,30,.18)}
+nav button:not(.active):hover{background:rgba(255,255,255,.16);color:#fff}
+.topbar .logo{margin-right:auto}
+.sheet{max-width:440px;padding:20px 20px 16px}
+.sheet-grip{display:none}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sheet-head h2{margin:0;font-size:22px}
+.sheet-x{width:36px;height:36px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:22px;line-height:1}
+.sheet-x:hover{background:#e0d1c0}
+.sheet-label{margin:16px 4px 6px;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.mlist{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mi{width:100%;display:flex;align-items:center;gap:14px;padding:13px 14px;border:0;background:transparent;text-align:left;color:var(--ink)}
+.mi+.mi{border-top:1px solid var(--line)}
+.mi:hover,.mi:focus-visible{background:#fbf3ea;outline:none}
+.mi-ic{width:38px;height:38px;border-radius:11px;background:#f4e9f1;display:grid;place-items:center;font-size:18px;flex:none}
+.mi-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mi-tx b{font-size:15px;font-weight:600}
+.mi-tx small{font-size:12.5px;color:var(--muted)}
+.sheet-foot{margin:14px 4px}
+.mlist.danger .mi-ic{background:#f8e1e3}
+.mlist.danger b{color:var(--red)}
+.mlist.danger .mi:hover{background:#fdf1f2}
+@media(min-width:601px){.sheet-bg{align-items:flex-start;justify-content:flex-end;padding:64px 20px 20px}.sheet-bg .sheet{animation:drop .16s ease-out}}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes rise{from{transform:translateY(100%)}to{transform:none}}
+@media(max-width:600px){
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-radius:0;background:rgba(255,250,243,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(60,30,50,.08);overflow:visible}
+  nav button{flex-direction:column;gap:3px;padding:6px 2px;border-radius:12px;color:var(--muted);font-size:11.5px;font-weight:600}
+  nav button svg{width:23px;height:23px}
+  nav button.active{background:transparent;box-shadow:none;color:var(--plum)}
+  nav button.active svg{background:#f1e2ec;border-radius:999px;padding:3px 14px;width:52px;height:29px;box-sizing:border-box}
+  nav button:not(.active):hover{background:transparent;color:var(--ink)}
+  main{padding-bottom:110px}
+  .toast{bottom:86px}
+  .sheet-bg{align-items:flex-end;padding:0}
+  .sheet-bg .sheet{max-width:none;border-radius:22px 22px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));animation:rise .22s ease-out}
+  .sheet-grip{display:block;width:40px;height:5px;border-radius:9px;background:#d9cbbd;margin:4px auto 10px}
+}
+@media(prefers-reduced-motion:reduce){.sheet-bg .sheet{animation:none}}
 </style>
 </head>
 <body>
@@ -186,13 +230,13 @@ header .btn.light{display:inline-flex;align-items:center;gap:2px;box-shadow:0 2p
   <div class="topbar">
     <div class="logo"><span class="logo-ic">📚</span>Minha Estante</div>
     <nav>
-      <button data-view="shelf" class="active">Estante</button>
-      <button data-view="recs">✨ Recomendações</button>
-      <button data-view="taste">Meu Gosto</button>
+      <button data-view="shelf" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5.2l3.8-1 3.2 15.5-3.8 1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Estante</span></button>
+      <button data-view="recs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Recomendações</span></button>
+      <button data-view="taste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>Meu Gosto</span></button>
     </nav>
     <button class="btn light" id="btnAdd" aria-label="Adicionar livro"><span class="ico">+</span><span class="lbl"> Adicionar livro</span></button>
     <button class="btn light" id="btnQuick" title="Marque rapidamente livros conhecidos" aria-label="Adição rápida"><span class="ico">⚡</span><span class="lbl"> Adição rápida</span></button>
-    <button class="btn light" id="btnMenu" title="Backup">⋯</button>
+    <button class="btn light" id="btnMenu" title="Mais opções" aria-label="Mais opções"><span class="ico">⋯</span></button>
   </div>
 </header>
 
@@ -307,18 +351,24 @@ header .btn.light{display:inline-flex;align-items:center;gap:2px;box-shadow:0 2p
 </div>
 
 <!-- MODAL MENU / PROMPT -->
-<div class="modal-bg" id="mMenu">
-  <div class="modal" style="max-width:520px">
-    <h2>Backup dos seus dados</h2>
-    <p class="note">Seus livros ficam salvos neste navegador. Exporte de vez em quando para não perder nada (ou para levar para outro computador).</p>
-    <div class="modal-actions" style="justify-content:flex-start">
-      <button class="btn" id="btnExport">⬇️ Exportar (.json)</button>
-      <button class="btn ghost" id="btnImport">⬆️ Importar</button>
+<div class="modal-bg sheet-bg" id="mMenu">
+  <div class="modal sheet" role="menu" aria-label="Mais opções">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><h2>Mais opções</h2><button class="sheet-x" data-close aria-label="Fechar">×</button></div>
+    <p class="sheet-label">Backup</p>
+    <div class="mlist">
+      <button class="mi" id="btnExport" role="menuitem"><span class="mi-ic">⬇️</span><span class="mi-tx"><b>Exportar backup</b><small>Baixa um arquivo .json com todos os seus livros</small></span></button>
+      <button class="mi" id="btnImport" role="menuitem"><span class="mi-ic">⬆️</span><span class="mi-tx"><b>Importar backup</b><small>Carrega um arquivo .json exportado antes</small></span></button>
       <input type="file" id="fileImport" accept=".json" hidden>
     </div>
-    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
-    <button class="btn danger small" id="btnWipe">Apagar tudo</button>
-    <div class="modal-actions"><button class="btn ghost" data-close>Fechar</button></div>
+    <p class="sheet-label">Skoob</p>
+    <div class="mlist">
+      <button class="mi" id="btnReseed" role="menuitem"><span class="mi-ic">📥</span><span class="mi-tx"><b>Sincronizar com o Skoob</b><small>Traz livros e notas novas da sua estante do Skoob</small></span></button>
+    </div>
+    <p class="note sheet-foot">Seus livros ficam salvos neste navegador. Exporte de vez em quando para não perder nada.</p>
+    <div class="mlist danger">
+      <button class="mi" id="btnWipe" role="menuitem"><span class="mi-ic">🗑️</span><span class="mi-tx"><b>Apagar tudo</b><small>Remove todos os livros deste navegador</small></span></button>
+    </div>
   </div>
 </div>
 <div class="modal-bg" id="mPrompt">
@@ -743,6 +793,7 @@ $('#btnCopyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText($(
 
 /* =================== BACKUP =================== */
 $('#btnMenu').onclick=()=>$('#mMenu').classList.add('open');
+['btnExport','btnReseed'].forEach(id=>$('#'+id).addEventListener('click',()=>$('#mMenu').classList.remove('open')));
 $('#btnExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download=`minha-estante-${new Date().toISOString().slice(0,10)}.json`;a.click();};
 $('#btnImport').onclick=()=>$('#fileImport').click();
 $('#fileImport').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.books))throw 0;
@@ -784,9 +835,8 @@ function seedBooks(force){
 { const r=seedBooks(false); localStorage.setItem('minhaEstante.seeded','1');
   const msg=[r.add?`${r.add} livro(s) novo(s)`:'',r.upd?`${r.upd} atualizado(s)`:''].filter(Boolean).join(' e ');
   if(msg)setTimeout(()=>toast(`Skoob: ${msg} 📚`),400); }
-const sb=document.createElement('button');sb.className='btn ghost';sb.textContent='📥 Reimportar livros do Skoob';
+const sb=$('#btnReseed');
 sb.onclick=()=>{const r=seedBooks(true);refresh();toast(r.add||r.upd?`${r.add} adicionado(s), ${r.upd} atualizado(s)`:'Tudo em dia com o Skoob');};
-$('#btnImport').after(sb);
 refresh();
 </script>
 </body>
